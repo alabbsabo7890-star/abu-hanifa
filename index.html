@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مَعْهَدُ الإِمَامِ أَبِي حَنِيفَةَ | متابعة الطلاب</title>
+  <style>
+    :root {
+      --emerald: #064e3b;
+      --emerald-mid: #047857;
+      --emerald-soft: #ecfdf5;
+      --gold: #b45309;
+      --gold-light: #fef3c7;
+      --gold-border: #f59e0b;
+      --cream: #fafaf9;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --danger: #b91c1c;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+
+    body {
+      margin: 0;
+      background-color: var(--cream);
+      background-image: radial-gradient(#d6d3d1 0.6px, transparent 0.6px);
+      background-size: 18px 18px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #022c22 0%, var(--emerald) 55%, var(--emerald-mid) 100%);
+      color: #fff;
+      padding: 1.8rem 1rem 2.1rem;
+      text-align: center;
+      border-bottom: 4px solid var(--gold-border);
+      box-shadow: 0 6px 20px rgba(6, 78, 59, 0.18);
+    }
+
+    .bismillah {
+      font-size: 0.92rem;
+      color: #fde68a;
+      margin-bottom: 0.35rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 800;
+    }
+
+    header p {
+      margin: 0.35rem 0 0;
+      font-size: 0.92rem;
+      color: #d1fae5;
+    }
+
+    .container {
+      max-width: 840px;
+      margin: -1.1rem auto 3rem;
+      padding: 0 1rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.35rem;
+      margin-bottom: 1.15rem;
+      box-shadow: 0 4px 14px rgba(28, 25, 23, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid #f5f5f4;
+      padding-bottom: 0.65rem;
+      margin-bottom: 1rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-mid));
+      color: #fff;
+      border: none;
+      padding: 0.7rem 1.25rem;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 2px 6px rgba(6, 78, 59, 0.2);
+    }
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-sm { padding: 0.42rem 0.8rem; font-size: 0.82rem; border-radius: 9px; }
+    .btn-outline {
+      background: #fff;
+      color: var(--emerald);
+      border: 1.5px solid var(--emerald);
+      box-shadow: none;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #b45309, #d97706);
+      color: #fff;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 0.78rem 0.95rem;
+      border: 1.5px solid #d6d3d1;
+      border-radius: 12px;
+      font-size: 1rem;
+      background: #fafaf9;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--emerald-mid);
+      background: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      cursor: pointer;
+      transition: 0.18s;
+      background: #fff;
+      user-select: none;
+    }
+    .task-item.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-mid);
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.24rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--gold-light);
+      color: var(--gold);
+      border: 1px solid #fde68a;
+    }
+    .badge-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: #a7f3d0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      background: #fff;
+      padding: 1.1rem 1.3rem;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--gold-border);
+      margin-bottom: 1.15rem;
+      box-shadow: 0 4px 14px rgba(28, 25, 23, 0.04);
+    }
+
+    .student-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.95rem 0;
+      border-bottom: 1px solid #f5f5f4;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+    .student-row:last-child { border-bottom: none; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 0.9rem;
+      border-radius: 12px;
+      margin-bottom: 0.45rem;
+      background: #fafaf9;
+      border: 1px solid #f5f5f4;
+    }
+    .rank-row.me {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-mid);
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      background: #fafaf9;
+      border-radius: 14px;
+      border: 1.5px dashed #d6d3d1;
+    }
+
+    .status-msg {
+      margin-top: 0.6rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--emerald);
+      min-height: 1.2rem;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="bismillah">﴿ وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ ﴾</div>
+  <h1>🕌 مَعْهَدُ الإِمَامِ أَبِي حَنِيفَةَ</h1>
+  <p>متابعة الصلوات، ورد الحفظ، الحضور، وأعمال الخير — النتيجة الأسبوعية</p>
+</header>
+
+<div class="container">
+
+  <!-- 1. شاشة تسجيل الدخول -->
+  <div id="loginView" class="card" style="max-width: 430px; margin: 1.5rem auto; text-align: center; padding: 1.8rem 1.5rem;">
+    <div style="font-size: 2.2rem; margin-bottom: 0.4rem;">📖</div>
+    <h2 style="margin: 0; color: var(--emerald); font-size: 1.35rem;">بوابة الدخول</h2>
+    <p style="color: var(--muted); font-size: 0.9rem; margin: 0.3rem 0 1.2rem;">أدخل رمزك الخاص المكون من 4 أرقام</p>
+    <input type="text" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••"
+           style="text-align: center; font-size: 1.6rem; letter-spacing: 10px; font-weight: bold;" />
+    <button type="button" id="loginBtn" class="btn" style="width: 100%; margin-top: 1.1rem; font-size: 1rem;">دخول المعهد</button>
+    <p id="loginError" style="color: var(--danger); font-size: 0.85rem; margin-top: 0.7rem; min-height: 1.2rem;"></p>
+  </div>
+
+  <!-- 2. صفحة الطالب الخاصة -->
+  <div id="studentView" class="hidden">
+    <div class="topbar">
+      <div>
+        <h2 id="stName" style="margin: 0; font-size: 1.25rem; color: var(--emerald);"></h2>
+        <div style="margin-top: 0.35rem; display: flex; gap: 0.4rem; flex-wrap: wrap;">
+          <span class="badge" id="stPoints">0 نقطة هذا الأسبوع</span>
+          <span class="badge badge-emerald" id="stLevel">منطلق نحو القمة</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="backAdminBtn" class="btn btn-outline btn-sm hidden">لوحة المعلم</button>
+        <button type="button" id="stLogoutBtn" class="btn btn-danger btn-sm">خروج</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">🕌 الصلوات الخمس</h3>
+        <span class="badge">الفجر جماعة 10 نقاط</span>
+      </div>
+      <div class="grid-2" id="prayersList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">📖 ورد القرآن والحفظ</h3>
+        <span class="badge">15 نقطة</span>
+      </div>
+      <div id="quranList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">🌿 أعمال الخير والآداب</h3>
+        <span class="badge">5 نقاط لكل عمل</span>
+      </div>
+      <div class="grid-2" id="deedsList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">📝 توجيهات وملاحظات الأستاذ</h3>
+      </div>
+      <p id="stNotes" style="margin: 0; color: var(--text);"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">🏆 لوحة الشرف الأسبوعية</h3>
+        <small style="color: var(--muted);">ترتيب طلاب المعهد هذا الأسبوع</small>
+      </div>
+      <div id="leaderboard"></div>
+    </div>
+  </div>
+
+  <!-- 3. لوحة تحكم المعلم -->
+  <div id="adminView" class="hidden">
+    <div class="topbar">
+      <div>
+        <h2 style="margin: 0; font-size: 1.25rem; color: var(--emerald);">لوحة إشراف المعلم</h2>
+        <small style="color: var(--muted);">معهد الإمام أبي حنيفة — النتيجة الأسبوعية</small>
+      </div>
+      <div class="actions">
+        <button type="button" id="resetWeekBtn" class="btn btn-gold btn-sm">🔄 بدء أسبوع جديد</button>
+        <button type="button" id="adminLogoutBtn" class="btn btn-danger btn-sm">خروج</button>
+      </div>
+    </div>
+
+    <div id="confirmResetBox" class="card hidden" style="border-color: var(--gold-border); background: #fffbeb;">
+      <p style="margin: 0 0 0.7rem; font-weight: 700;">هل تريد تصفير نقاط هذا الأسبوع لجميع الطلاب وبدء أسبوع جديد؟</p>
+      <div class="actions">
+        <button type="button" id="confirmResetYes" class="btn btn-gold btn-sm">تأكيد البدء</button>
+        <button type="button" id="confirmResetNo" class="btn btn-outline btn-sm">إلغاء</button>
+      </div>
+    </div>
+
+    <div id="noteEditorBox" class="card hidden" style="border-color: var(--emerald-mid); background: var(--emerald-soft);">
+      <h4 id="noteEditorTitle" style="margin: 0 0 0.5rem; color: var(--emerald);"></h4>
+      <textarea id="noteEditorInput" rows="2" placeholder="اكتب توجيهاً أو ملاحظة للطالب..."></textarea>
+      <div class="actions" style="margin-top: 0.6rem;">
+        <button type="button" id="saveNoteBtn" class="btn btn-sm">حفظ الملاحظة</button>
+        <button type="button" id="cancelNoteBtn" class="btn btn-outline btn-sm">إلغاء</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">➕ إضافة طالب جديد</h3>
+      </div>
+      <div class="grid-2">
+        <input type="text" id="newStName" placeholder="اسم الطالب" />
+        <input type="text" id="newStPin" maxlength="4" inputmode="numeric" placeholder="رمز الدخول الخاص به (4 أرقام)" />
+      </div>
+      <button type="button" id="addStudentBtn" class="btn" style="margin-top: 0.9rem;">إضافة الطالب</button>
+      <div id="adminMsg" class="status-msg"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">👥 طلاب المعهد (<span id="stCount">0</span>)</h3>
+        <small style="color: var(--muted);">مرتبون حسب نتيجة الأسبوع</small>
+      </div>
+      <div id="adminStudentsList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const ADMIN_PIN = "9999";
+
+  const PRAYERS = [
+    { id: "fajr", label: "صلاة الفجر مع الجماعة", pts: 10 },
+    { id: "dhuhr", label: "صلاة الظهر", pts: 5 },
+    { id: "asr", label: "صلاة العصر", pts: 5 },
+    { id: "maghrib", label: "صلاة المغرب", pts: 5 },
+    { id: "isha", label: "صلاة العشاء", pts: 5 }
+  ];
+
+  const QURAN = [
+    { id: "quran_wird", label: "إتمام ورد الحفظ والمراجعة اليومي", pts: 15 }
+  ];
+
+  const DEEDS = [
+    { id: "parents", label: "برّ الوالدين ومساعدتهما", pts: 5 },
+    { id: "tongue", label: "حفظ اللسان وأدب الحديث", pts: 5 },
+    { id: "azkar", label: "أذكار الصباح والمساء", pts: 5 },
+    { id: "help", label: "إدخال سرور أو مساعدة أخ", pts: 5 }
+  ];
+
+  let memoryStore = [];
+  let students = loadStudents();
+  let isAdmin = false;
+  let currentId = null;
+  let editingNoteStudentId = null;
+
+  function todayKey() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function loadStudents() {
+    try {
+      const raw = window.localStorage.getItem("abi_hanifa_v2");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return memoryStore;
+  }
+
+  function saveStudents() {
+    memoryStore = students.slice();
+    try {
+      window.localStorage.setItem("abi_hanifa_v2", JSON.stringify(students));
+    } catch (e) {}
+  }
+
+  function checkDailyReset() {
+    const today = todayKey();
+    let changed = false;
+    students.forEach(s => {
+      if (s.lastDay !== today) {
+        s.done = [];
+        s.lastDay = today;
+        changed = true;
+      }
+    });
+    if (changed) saveStudents();
+  }
+
+  function getLevel(pts) {
+    if (pts >= 120) return "🥇 طالب متميز";
+    if (pts >= 60) return "🥈 مجتهد ومثابر";
+    return "🌱 منطلق نحو القمة";
+  }
+
+  function switchView(viewId) {
+    ["loginView", "studentView", "adminView"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden", id !== viewId);
+    });
+  }
+
+  function setAdminMsg(text, isError) {
+    const msg = document.getElementById("adminMsg");
+    if (!msg) return;
+    msg.style.color = isError ? "var(--danger)" : "var(--emerald)";
+    msg.textContent = text || "";
+  }
+
+  function handleLogin() {
+    checkDailyReset();
+    const pinEl = document.getElementById("pinInput");
+    const errEl = document.getElementById("loginError");
+    const pin = (pinEl ? pinEl.value : "").trim();
+    if (errEl) errEl.textContent = "";
+
+    if (pin === ADMIN_PIN) {
+      isAdmin = true;
+      renderAdmin();
+      return;
+    }
+
+    const st = students.find(s => String(s.pin) === pin);
+    if (st) {
+      isAdmin = false;
+      renderStudent(st.id);
+    } else if (errEl) {
+      errEl.textContent = "الرمز غير صحيح أو غير مسجّل.";
+    }
+  }
+
+  function handleLogout() {
+    isAdmin = false;
+    currentId = null;
+    editingNoteStudentId = null;
+    const pinEl = document.getElementById("pinInput");
+    if (pinEl) pinEl.value = "";
+    switchView("loginView");
+  }
+
+  function renderChecklist(containerId, list, st) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    box.innerHTML = "";
+    st.done = Array.isArray(st.done) ? st.done : [];
+    st.weeklyPoints = Number(st.weeklyPoints || 0);
+
+    list.forEach(item => {
+      const active = st.done.includes(item.id);
+      const div = document.createElement("div");
+      div.className = "task-item" + (active ? " active" : "");
+
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = (active ? "✅ " : "⬜ ") + item.label;
+
+      const ptsSpan = document.createElement("span");
+      ptsSpan.className = "badge";
+      ptsSpan.textContent = "+" + item.pts;
+
+      div.appendChild(labelSpan);
+      div.appendChild(ptsSpan);
+
+      div.addEventListener("click", function () {
+        const idx = st.done.indexOf(item.id);
+        if (idx > -1) {
+          st.done.splice(idx, 1);
+          st.weeklyPoints -= item.pts;
+        } else {
+          st.done.push(item.id);
+          st.weeklyPoints += item.pts;
+        }
+        saveStudents();
+        renderStudent(st.id);
+      });
+
+      box.appendChild(div);
+    });
+  }
+
+  function renderLeaderboard(myId) {
+    const board = document.getElementById("leaderboard");
+    if (!board) return;
+    board.innerHTML = "";
+
+    const sorted = students.slice().sort((a, b) => Number(b.weeklyPoints || 0) - Number(a.weeklyPoints || 0));
+    sorted.forEach((s, idx) => {
+      const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + (idx + 1);
+      const row = document.createElement("div");
+      row.className = "rank-row" + (s.id === myId ? " me" : "");
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = medal + " " + s.name;
+
+      const ptsSpan = document.createElement("span");
+      ptsSpan.className = "badge";
+      ptsSpan.textContent = Number(s.weeklyPoints || 0) + " نقطة";
+
+      row.appendChild(nameSpan);
+      row.appendChild(ptsSpan);
+      board.appendChild(row);
+    });
+  }
+
+  function renderStudent(id) {
+    currentId = id;
+    const st = students.find(s => s.id === id);
+    if (!st) return;
+
+    switchView("studentView");
+    const backBtn = document.getElementById("backAdminBtn");
+    if (backBtn) backBtn.classList.toggle("hidden", !isAdmin);
+
+    const pts = Number(st.weeklyPoints || 0);
+    document.getElementById("stName").textContent = "حيّاك الله يا " + st.name;
+    document.getElementById("stPoints").textContent = pts + " نقطة هذا الأسبوع";
+    document.getElementById("stLevel").textContent = getLevel(pts);
+    document.getElementById("stNotes").textContent = st.notes || "لا توجد ملاحظات مسجلة حالياً، بارك الله في همتك.";
+
+    renderChecklist("prayersList", PRAYERS, st);
+    renderChecklist("quranList", QURAN, st);
+    renderChecklist("deedsList", DEEDS, st);
+    renderLeaderboard(st.id);
+  }
+
+  function renderAdmin() {
+    switchView("adminView");
+    document.getElementById("confirmResetBox").classList.add("hidden");
+    document.getElementById("noteEditorBox").classList.add("hidden");
+
+    const list = document.getElementById("adminStudentsList");
+    document.getElementById("stCount").textContent = String(students.length);
+    list.innerHTML = "";
+
+    if (students.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.innerHTML = "لم تقم بإضافة أي طالب بعد.<br>أضف طلابك من النموذج أعلاه مع رمز دخول خاص لكل طالب.";
+      list.appendChild(empty);
+      return;
+    }
+
+    const sorted = students.slice().sort((a, b) => Number(b.weeklyPoints || 0) - Number(a.weeklyPoints || 0));
+    sorted.forEach(st => {
+      const row = document.createElement("div");
+      row.className = "student-row";
+
+      const info = document.createElement("div");
+      const nameEl = document.createElement("strong");
+      nameEl.style.fontSize = "1.05rem";
+      nameEl.textContent = st.name + " ";
+
+      const pinSmall = document.createElement("small");
+      pinSmall.style.color = "var(--muted)";
+      pinSmall.textContent = "(الرمز: " + st.pin + ")";
+
+      const br = document.createElement("br");
+
+      const ptsBadge = document.createElement("span");
+      ptsBadge.className = "badge";
+      ptsBadge.textContent = Number(st.weeklyPoints || 0) + " نقطة أسبوعية";
+
+      const doneSmall = document.createElement("small");
+      doneSmall.style.color = "var(--muted)";
+      doneSmall.style.marginRight = "6px";
+      doneSmall.textContent = "إنجاز اليوم: " + ((st.done && st.done.length) || 0) + " مهام";
+
+      info.appendChild(nameEl);
+      info.appendChild(pinSmall);
+      info.appendChild(br);
+      info.appendChild(ptsBadge);
+      info.appendChild(doneSmall);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "btn btn-sm";
+      openBtn.textContent = "صفحته";
+      openBtn.addEventListener("click", () => renderStudent(st.id));
+
+      const plusBtn = document.createElement("button");
+      plusBtn.type = "button";
+      plusBtn.className = "btn btn-sm";
+      plusBtn.style.background = "#15803d";
+      plusBtn.textContent = "+10 حضور/تسميع";
+      plusBtn.addEventListener("click", () => {
+        st.weeklyPoints = Number(st.weeklyPoints || 0) + 10;
+        saveStudents();
+        renderAdmin();
+      });
+
+      const warnBtn = document.createElement("button");
+      warnBtn.type = "button";
+      warnBtn.className = "btn btn-gold btn-sm";
+      warnBtn.textContent = "-5 تنبيه";
+      warnBtn.addEventListener("click", () => {
+        st.weeklyPoints = Number(st.weeklyPoints || 0) - 5;
+        saveStudents();
+        renderAdmin();
+      });
+
+      const absBtn = document.createElement("button");
+      absBtn.type = "button";
+      absBtn.className = "btn btn-danger btn-sm";
+      absBtn.textContent = "-10 غياب";
+      absBtn.addEventListener("click", () => {
+        st.weeklyPoints = Number(st.weeklyPoints || 0) - 10;
+        saveStudents();
+        renderAdmin();
+      });
+
+      const noteBtn = document.createElement("button");
+      noteBtn.type = "button";
+      noteBtn.className = "btn btn-outline btn-sm";
+      noteBtn.textContent = "ملاحظة";
+      noteBtn.addEventListener("click", () => {
+        editingNoteStudentId = st.id;
+        document.getElementById("noteEditorTitle").textContent = "ملاحظة للطالب (" + st.name + ")";
+        document.getElementById("noteEditorInput").value = st.notes || "";
+        document.getElementById("noteEditorBox").classList.remove("hidden");
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-outline btn-sm";
+      delBtn.style.borderColor = "#dc2626";
+      delBtn.style.color = "#dc2626";
+      delBtn.textContent = "حذف";
+      delBtn.addEventListener("click", () => {
+        students = students.filter(x => x.id !== st.id);
+        saveStudents();
+        setAdminMsg("تم حذف الطالب (" + st.name + ").", false);
+        renderAdmin();
+      });
+
+      actions.appendChild(openBtn);
+      actions.appendChild(plusBtn);
+      actions.appendChild(warnBtn);
+      actions.appendChild(absBtn);
+      actions.appendChild(noteBtn);
+      actions.appendChild(delBtn);
+
+      row.appendChild(info);
+      row.appendChild(actions);
+      list.appendChild(row);
+    });
+  }
+
+  function initEvents() {
+    document.getElementById("loginBtn").addEventListener("click", handleLogin);
+    document.getElementById("pinInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") handleLogin();
+    });
+
+    document.getElementById("stLogoutBtn").addEventListener("click", handleLogout);
+    document.getElementById("adminLogoutBtn").addEventListener("click", handleLogout);
+    document.getElementById("backAdminBtn").addEventListener("click", renderAdmin);
+
+    document.getElementById("addStudentBtn").addEventListener("click", function () {
+      const nameEl = document.getElementById("newStName");
+      const pinEl = document.getElementById("newStPin");
+      const name = (nameEl.value || "").trim();
+      const pin = (pinEl.value || "").trim();
+
+      if (!name || pin.length !== 4 || !/^\d{4}$/.test(pin)) {
+        return setAdminMsg("يرجى إدخال اسم الطالب ورمز دخول من 4 أرقام.", true);
+      }
+      if (pin === ADMIN_PIN || students.some(s => String(s.pin) === pin)) {
+        return setAdminMsg("هذا الرمز مستخدم مسبقاً، اختر رمزاً آخر.", true);
+      }
+
+      students.push({
+        id: String(Date.now()) + "_" + Math.floor(Math.random() * 1000),
+        name: name,
+        pin: pin,
+        weeklyPoints: 0,
+        done: [],
+        notes: "",
+        lastDay: todayKey()
+      });
+      saveStudents();
+      nameEl.value = "";
+      pinEl.value = "";
+      setAdminMsg("تمت إضافة الطالب (" + name + ") بنجاح.", false);
+      renderAdmin();
+    });
+
+    document.getElementById("resetWeekBtn").addEventListener("click", function () {
+      if (students.length === 0) return;
+      document.getElementById("confirmResetBox").classList.toggle("hidden");
+    });
+
+    document.getElementById("confirmResetNo").addEventListener("click", function () {
+      document.getElementById("confirmResetBox").classList.add("hidden");
+    });
+
+    document.getElementById("confirmResetYes").addEventListener("click", function () {
+      students.forEach(s => {
+        s.weeklyPoints = 0;
+        s.done = [];
+      });
+      saveStudents();
+      setAdminMsg("تم بدء أسبوع جديد وتصفير نقاط الأسبوع بنجاح.", false);
+      renderAdmin();
+    });
+
+    document.getElementById("saveNoteBtn").addEventListener("click", function () {
+      if (!editingNoteStudentId) return;
+      const st = students.find(s => s.id === editingNoteStudentId);
+      if (st) {
+        st.notes = (document.getElementById("noteEditorInput").value || "").trim();
+        saveStudents();
+        setAdminMsg("تم حفظ الملاحظة للطالب (" + st.name + ").", false);
+      }
+      editingNoteStudentId = null;
+      renderAdmin();
+    });
+
+    document.getElementById("cancelNoteBtn").addEventListener("click", function () {
+      editingNoteStudentId = null;
+      document.getElementById("noteEditorBox").classList.add("hidden");
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initEvents);
+  } else {
+    initEvents();
+  }
+})();
+</script>
+</body>
+</html>
