@@ -624,4 +624,77 @@
       makeBtn("صفحته", "", "", () => renderStudent(st.id));
       makeBtn("+10 حضور/تسميع", "", "#15803d", () => { st.weeklyPoints = Number(st.weeklyPoints || 0) + 10; saveStudents(); });
       makeBtn("-5 تنبيه", "btn-gold", "", () => { st.weeklyPoints = Number(st.weeklyPoints || 0) - 5; saveStudents(); });
-      makeBtn("-10 غياب", "btn-danger", "", () => { st.weeklyPoints = Number(
+      makeBtn("-10 غياب", "btn-danger", "", () => { st.weeklyPoints = Number(st.weeklyPoints || 0) - 10; saveStudents(); });
+      makeBtn("ملاحظة", "btn-outline", "", () => {
+        editingNoteStudentId = st.id;
+        document.getElementById("noteEditorTitle").textContent = "ملاحظة للطالب (" + st.name + ")";
+        document.getElementById("noteEditorInput").value = st.notes || "";
+        document.getElementById("noteEditorBox").classList.remove("hidden");
+      });
+      makeBtn("حذف", "btn-outline", "", () => {
+        students = students.filter(x => x.id !== st.id);
+        saveStudents();
+        setAdminMsg("تم حذف الطالب (" + st.name + ").", false);
+      });
+
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById("loginBtn").addEventListener("click", handleLogin);
+  document.getElementById("pinInput").addEventListener("keydown", e => { if (e.key === "Enter") handleLogin(); });
+  document.getElementById("stLogoutBtn").addEventListener("click", handleLogout);
+  document.getElementById("adminLogoutBtn").addEventListener("click", handleLogout);
+  document.getElementById("backAdminBtn").addEventListener("click", renderAdmin);
+
+  document.getElementById("addStudentBtn").addEventListener("click", () => {
+    const nameEl = document.getElementById("newStName");
+    const pinEl = document.getElementById("newStPin");
+    const name = nameEl.value.trim();
+    const pin = pinEl.value.trim();
+
+    if (!name || !/^\d{4}$/.test(pin)) return setAdminMsg("يرجى إدخال اسم الطالب ورمز دخول من 4 أرقام.", true);
+    if (pin === ADMIN_PIN || students.some(s => String(s.pin) === pin)) return setAdminMsg("هذا الرمز مستخدم مسبقاً، اختر رمزاً آخر.", true);
+
+    students.push({
+      id: String(Date.now()) + "_" + Math.floor(Math.random() * 1000),
+      name, pin, weeklyPoints: 0, done: [], dhikr: {}, notes: "", lastDay: getLocalDateKey()
+    });
+    saveStudents();
+    nameEl.value = "";
+    pinEl.value = "";
+    setAdminMsg("تمت إضافة الطالب (" + name + ") ومزامنته أونلاين.", false);
+  });
+
+  document.getElementById("resetWeekBtn").addEventListener("click", () => {
+    if (students.length > 0) document.getElementById("confirmResetBox").classList.toggle("hidden");
+  });
+  document.getElementById("confirmResetNo").addEventListener("click", () => {
+    document.getElementById("confirmResetBox").classList.add("hidden");
+  });
+  document.getElementById("confirmResetYes").addEventListener("click", () => {
+    const today = getLocalDateKey();
+    students.forEach(s => { s.weeklyPoints = 0; s.done = []; s.dhikr = {}; s.lastDay = today; });
+    saveStudents();
+    document.getElementById("confirmResetBox").classList.add("hidden");
+    setAdminMsg("تم بدء أسبوع جديد وتصفير نقاط الأسبوع بنجاح.", false);
+  });
+
+  document.getElementById("saveNoteBtn").addEventListener("click", () => {
+    const st = students.find(s => s.id === editingNoteStudentId);
+    if (st) {
+      st.notes = document.getElementById("noteEditorInput").value.trim();
+      saveStudents();
+      setAdminMsg("تم حفظ الملاحظة للطالب (" + st.name + ").", false);
+    }
+    editingNoteStudentId = null;
+    document.getElementById("noteEditorBox").classList.add("hidden");
+  });
+
+  document.getElementById("cancelNoteBtn").addEventListener("click", () => {
+    editingNoteStudentId = null;
+    document.getElementById("noteEditorBox").classList.add("hidden");
+  });
+</script>
+</body>
+</html>
