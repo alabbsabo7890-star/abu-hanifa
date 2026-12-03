@@ -86,6 +86,40 @@
     }
     .task-item.active { background: var(--emerald-soft); border-color: var(--emerald-mid); color: var(--emerald); font-weight: 700; }
 
+    .dhikr-box {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 0.95rem 1rem;
+      margin-bottom: 0.75rem;
+      background: #fafaf9;
+    }
+    .dhikr-box.done {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-mid);
+    }
+    .dhikr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.6rem;
+    }
+    .dhikr-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .dhikr-count-input {
+      width: 115px !important;
+      padding: 0.48rem 0.7rem !important;
+      font-size: 0.95rem !important;
+      font-weight: 700;
+      text-align: center;
+      background: #fff !important;
+    }
+
     .badge {
       display: inline-block; padding: 0.24rem 0.7rem; border-radius: 999px;
       font-size: 0.8rem; font-weight: 700; background: var(--gold-light);
@@ -127,7 +161,7 @@
 <header>
   <div class="bismillah">﴿ وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ ﴾</div>
   <h1>🕌 مَعْهَدُ الإِمَامِ أَبِي حَنِيفَةَ</h1>
-  <p>متابعة الصلوات، ورد الحفظ، الحضور، وأعمال الخير — النتيجة الأسبوعية</p>
+  <p>متابعة الصلوات، ورد الحفظ، الذكر اليومي، وأعمال الخير — النتيجة الأسبوعية</p>
 </header>
 
 <div class="container">
@@ -165,6 +199,15 @@
     <div class="card">
       <div class="card-header"><h3 class="card-title">📖 ورد القرآن والحفظ</h3><span class="badge">15 نقطة</span></div>
       <div id="quranList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">📿 الذكر اليومي</h3>
+        <span class="badge" id="dhikrTotalBadge">مجموع اليوم: 0 ذكر</span>
+      </div>
+      <div id="dhikrList"></div>
+      <div id="dhikrMsg" class="status-msg"></div>
     </div>
 
     <div class="card">
@@ -254,6 +297,12 @@
     { id: "isha", label: "صلاة العشاء", pts: 5 }
   ];
   const QURAN = [{ id: "quran_wird", label: "إتمام ورد الحفظ والمراجعة اليومي", pts: 15 }];
+  const DHIKR_ITEMS = [
+    { id: "istighfar", label: "الاستغفار (أستغفر الله العظيم)", unitStep: 25, ptsPerStep: 5 },
+    { id: "salawat", label: "الصلاة على النبي ﷺ", unitStep: 25, ptsPerStep: 5 },
+    { id: "tahlil", label: "التهليل (لا إله إلا الله وحده لا شريك له)", unitStep: 25, ptsPerStep: 5 },
+    { id: "misc_dhikr", label: "أذكار متنوعة (سبحان الله وبحمده / سبحان الله العظيم)", unitStep: 25, ptsPerStep: 5 }
+  ];
   const DEEDS = [
     { id: "parents", label: "برّ الوالدين ومساعدتهما", pts: 5 },
     { id: "tongue", label: "حفظ اللسان وأدب الحديث", pts: 5 },
@@ -292,6 +341,24 @@
     if (pts >= 120) return "🥇 طالب متميز";
     if (pts >= 60) return "🥈 مجتهد ومثابر";
     return "🌱 منطلق نحو القمة";
+  }
+
+  function calcDhikrPoints(dhikrObj) {
+    const counts = dhikrObj && typeof dhikrObj === "object" ? dhikrObj : {};
+    let totalPts = 0;
+    DHIKR_ITEMS.forEach(item => {
+      const c = Math.max(0, Number(counts[item.id] || 0));
+      if (c > 0) {
+        const steps = Math.max(1, Math.ceil(c / item.unitStep));
+        totalPts += steps * item.ptsPerStep;
+      }
+    });
+    return totalPts;
+  }
+
+  function getDhikrTotalCount(dhikrObj) {
+    const counts = dhikrObj && typeof dhikrObj === "object" ? dhikrObj : {};
+    return DHIKR_ITEMS.reduce((sum, item) => sum + Math.max(0, Number(counts[item.id] || 0)), 0);
   }
 
   function switchView(viewId) {
@@ -360,6 +427,68 @@
     });
   }
 
+  function renderDhikrSection(st) {
+    const box = document.getElementById("dhikrList");
+    box.innerHTML = "";
+    st.dhikr = st.dhikr && typeof st.dhikr === "object" ? st.dhikr : {};
+    st.weeklyPoints = Number(st.weeklyPoints || 0);
+
+    const totalCount = getDhikrTotalCount(st.dhikr);
+    document.getElementById("dhikrTotalBadge").textContent = "مجموع اليوم: " + totalCount + " ذكر";
+
+    DHIKR_ITEMS.forEach(item => {
+      const currentVal = Math.max(0, Number(st.dhikr[item.id] || 0));
+      const wrap = document.createElement("div");
+      wrap.className = "dhikr-box" + (currentVal > 0 ? " done" : "");
+      wrap.innerHTML = `
+        <div class="dhikr-top">
+          <strong>${currentVal > 0 ? "✅ " : "📿 "}${item.label}</strong>
+          <span class="badge">+${item.ptsPerStep} نقاط لكل ${item.unitStep}</span>
+        </div>
+        <div class="dhikr-controls">
+          <input type="number" min="0" step="1" value="${currentVal}" class="dhikr-count-input" aria-label="عدد ${item.label}" />
+          <button type="button" class="btn btn-outline btn-sm add-10-btn">+10</button>
+          <button type="button" class="btn btn-outline btn-sm add-33-btn">+33</button>
+          <button type="button" class="btn btn-sm save-dhikr-btn">حفظ العدد</button>
+          <small style="color:var(--muted);">المسجل: <strong>${currentVal}</strong></small>
+        </div>
+      `;
+
+      const inputEl = wrap.querySelector(".dhikr-count-input");
+      const applyCount = (newCount) => {
+        const cleanCount = Math.max(0, Math.floor(Number(newCount) || 0));
+        const prevDhikrPts = calcDhikrPoints(st.dhikr);
+        st.dhikr[item.id] = cleanCount;
+        const nextDhikrPts = calcDhikrPoints(st.dhikr);
+        st.weeklyPoints = Number(st.weeklyPoints || 0) + (nextDhikrPts - prevDhikrPts);
+        saveStudents();
+        const msgEl = document.getElementById("dhikrMsg");
+        if (msgEl) {
+          msgEl.style.color = "var(--emerald)";
+          msgEl.textContent = `تم حفظ (${cleanCount}) لذكر: ${item.label}.`;
+        }
+      };
+
+      wrap.querySelector(".add-10-btn").addEventListener("click", () => {
+        applyCount((Number(inputEl.value) || 0) + 10);
+      });
+      wrap.querySelector(".add-33-btn").addEventListener("click", () => {
+        applyCount((Number(inputEl.value) || 0) + 33);
+      });
+      wrap.querySelector(".save-dhikr-btn").addEventListener("click", () => {
+        applyCount(inputEl.value);
+      });
+      inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applyCount(inputEl.value);
+        }
+      });
+
+      box.appendChild(wrap);
+    });
+  }
+
   function renderLeaderboard(myId) {
     const board = document.getElementById("leaderboard");
     board.innerHTML = "";
@@ -388,6 +517,7 @@
 
     renderChecklist("prayersList", PRAYERS, st);
     renderChecklist("quranList", QURAN, st);
+    renderDhikrSection(st);
     renderChecklist("deedsList", DEEDS, st);
     renderLeaderboard(st.id);
   }
@@ -405,6 +535,7 @@
 
     const sorted = students.slice().sort((a, b) => Number(b.weeklyPoints || 0) - Number(a.weeklyPoints || 0));
     sorted.forEach(st => {
+      const dhikrTotal = getDhikrTotalCount(st.dhikr);
       const row = document.createElement("div");
       row.className = "student-row";
       row.innerHTML = `
@@ -412,7 +543,7 @@
           <strong style="font-size:1.05rem;">${st.name}</strong>
           <small style="color:var(--muted)"> (الرمز: ${st.pin})</small><br>
           <span class="badge">${Number(st.weeklyPoints || 0)} نقطة أسبوعية</span>
-          <small style="color:var(--muted); margin-right:6px;">إنجاز اليوم: ${(st.done && st.done.length) || 0} مهام</small>
+          <small style="color:var(--muted); margin-right:6px;">إنجاز اليوم: ${(st.done && st.done.length) || 0} مهام • ذكر: ${dhikrTotal}</small>
         </div>
         <div class="actions"></div>
       `;
@@ -465,7 +596,7 @@
 
     students.push({
       id: String(Date.now()) + "_" + Math.floor(Math.random() * 1000),
-      name, pin, weeklyPoints: 0, done: [], notes: "", lastDay: todayKey()
+      name, pin, weeklyPoints: 0, done: [], dhikr: {}, notes: "", lastDay: todayKey()
     });
     saveStudents();
     nameEl.value = "";
@@ -480,7 +611,7 @@
     document.getElementById("confirmResetBox").classList.add("hidden");
   });
   document.getElementById("confirmResetYes").addEventListener("click", () => {
-    students.forEach(s => { s.weeklyPoints = 0; s.done = []; });
+    students.forEach(s => { s.weeklyPoints = 0; s.done = []; s.dhikr = {}; });
     saveStudents();
     document.getElementById("confirmResetBox").classList.add("hidden");
     setAdminMsg("تم بدء أسبوع جديد وتصفير نقاط الأسبوع بنجاح.", false);
