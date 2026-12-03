@@ -324,26 +324,26 @@
     { id: "help", label: "إدخال سرور أو مساعدة أخ", pts: 5 }
   ];
 
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-  const studentsRef = ref(db, "abi_hanifa/students");
-
   let students = [];
   let isAdmin = false;
   let currentId = null;
   let editingNoteStudentId = null;
   let currentView = "loginView";
+  let dbReady = false;
+  let studentsRef = null;
 
-  function getLocalDateKey(d = new Date()) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+  function getLocalDateKey(d) {
+    const dt = d || new Date();
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const day = String(dt.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
   }
 
-  function formatArabicDayAndDate(d = new Date()) {
+  function formatArabicDayAndDate(d) {
+    const dt = d || new Date();
     const days = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-    return `${days[d.getDay()]} • ${getLocalDateKey(d)}`;
+    return days[dt.getDay()] + " • " + getLocalDateKey(dt);
   }
 
   function applyDateBadges() {
@@ -353,7 +353,7 @@
     const adminSub = document.getElementById("adminDateSub");
     if (headerBadge) headerBadge.textContent = "📅 " + label;
     if (stBadge) stBadge.textContent = "📅 " + label;
-    if (adminSub) adminSub.textContent = `معهد الإمام أبي حنيفة — ${label} (النتيجة الأسبوعية)`;
+    if (adminSub) adminSub.textContent = "معهد الإمام أبي حنيفة — " + label + " (النتيجة الأسبوعية)";
   }
 
   function ensureStudentDayState(st) {
@@ -371,27 +371,16 @@
     return false;
   }
 
-  applyDateBadges();
-
   function saveStudents() {
-    set(studentsRef, students);
+    if (dbReady && studentsRef) {
+      set(studentsRef, students);
+    }
   }
 
   function refreshActiveView() {
     if (currentView === "adminView") renderAdmin();
     else if (currentView === "studentView" && currentId) renderStudent(currentId);
   }
-
-  onValue(studentsRef, (snapshot) => {
-    const val = snapshot.val();
-    students = Array.isArray(val) ? val : (val ? Object.values(val) : []);
-    let anyDayChanged = false;
-    students.forEach(s => {
-      if (ensureStudentDayState(s)) anyDayChanged = true;
-    });
-    if (anyDayChanged) saveStudents();
-    refreshActiveView();
-  });
 
   function getLevel(pts) {
     if (pts >= 120) return "🥇 طالب متميز";
@@ -479,6 +468,7 @@
           st.weeklyPoints += item.pts;
         }
         saveStudents();
+        renderStudent(st.id);
       });
       box.appendChild(div);
     });
@@ -520,10 +510,11 @@
         const nextDhikrPts = calcDhikrPoints(st.dhikr);
         st.weeklyPoints = Number(st.weeklyPoints || 0) + (nextDhikrPts - prevDhikrPts);
         saveStudents();
+        renderStudent(st.id);
         const msgEl = document.getElementById("dhikrMsg");
         if (msgEl) {
           msgEl.style.color = "var(--emerald)";
-          msgEl.textContent = `تم حفظ (${cleanCount}) لذكر: ${item.label} (${formatArabicDayAndDate(new Date())}).`;
+          msgEl.textContent = "تم حفظ (" + cleanCount + ") لذكر: " + item.label + " (" + formatArabicDayAndDate(new Date()) + ").";
         }
       };
 
@@ -622,9 +613,9 @@
       };
 
       makeBtn("صفحته", "", "", () => renderStudent(st.id));
-      makeBtn("+10 حضور/تسميع", "", "#15803d", () => { st.weeklyPoints = Number(st.weeklyPoints || 0) + 10; saveStudents(); });
-      makeBtn("-5 تنبيه", "btn-gold", "", () => { st.weeklyPoints = Number(st.weeklyPoints || 0) - 5; saveStudents(); });
-      makeBtn("-10 غياب", "btn-danger", "", () => { st.weeklyPoints = Number(st.weeklyPoints || 0) - 10; saveStudents(); });
+      makeBtn("+10 حضور/تسميع", "", "#15803d", () => { st.weeklyPoints = Number(st.weeklyPoints || 0) + 10; saveStudents(); renderAdmin(); });
+      makeBtn("-5 تنبيه", "btn-gold", "", () => { st.weeklyPoints = Number(st.weeklyPoints || 0) - 5; saveStudents(); renderAdmin(); });
+      makeBtn("-10 غياب", "btn-danger", "", () => { st.weeklyPoints = Number(st.weeklyPoints || 0) - 10; saveStudents(); renderAdmin(); });
       makeBtn("ملاحظة", "btn-outline", "", () => {
         editingNoteStudentId = st.id;
         document.getElementById("noteEditorTitle").textContent = "ملاحظة للطالب (" + st.name + ")";
@@ -634,12 +625,15 @@
       makeBtn("حذف", "btn-outline", "", () => {
         students = students.filter(x => x.id !== st.id);
         saveStudents();
+        renderAdmin();
         setAdminMsg("تم حذف الطالب (" + st.name + ").", false);
       });
 
       list.appendChild(row);
     });
   }
+
+  applyDateBadges();
 
   document.getElementById("loginBtn").addEventListener("click", handleLogin);
   document.getElementById("pinInput").addEventListener("keydown", e => { if (e.key === "Enter") handleLogin(); });
@@ -661,6 +655,7 @@
       name, pin, weeklyPoints: 0, done: [], dhikr: {}, notes: "", lastDay: getLocalDateKey()
     });
     saveStudents();
+    renderAdmin();
     nameEl.value = "";
     pinEl.value = "";
     setAdminMsg("تمت إضافة الطالب (" + name + ") ومزامنته أونلاين.", false);
@@ -676,6 +671,7 @@
     const today = getLocalDateKey();
     students.forEach(s => { s.weeklyPoints = 0; s.done = []; s.dhikr = {}; s.lastDay = today; });
     saveStudents();
+    renderAdmin();
     document.getElementById("confirmResetBox").classList.add("hidden");
     setAdminMsg("تم بدء أسبوع جديد وتصفير نقاط الأسبوع بنجاح.", false);
   });
@@ -685,6 +681,7 @@
     if (st) {
       st.notes = document.getElementById("noteEditorInput").value.trim();
       saveStudents();
+      renderAdmin();
       setAdminMsg("تم حفظ الملاحظة للطالب (" + st.name + ").", false);
     }
     editingNoteStudentId = null;
@@ -695,6 +692,26 @@
     editingNoteStudentId = null;
     document.getElementById("noteEditorBox").classList.add("hidden");
   });
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    studentsRef = ref(db, "abi_hanifa/students");
+    dbReady = true;
+
+    onValue(studentsRef, (snapshot) => {
+      const val = snapshot.val();
+      students = Array.isArray(val) ? val : (val ? Object.values(val) : []);
+      let anyDayChanged = false;
+      students.forEach(s => {
+        if (ensureStudentDayState(s)) anyDayChanged = true;
+      });
+      if (anyDayChanged) saveStudents();
+      refreshActiveView();
+    });
+  } catch (err) {
+    console.error("Firebase init error:", err);
+  }
 </script>
 </body>
 </html>
