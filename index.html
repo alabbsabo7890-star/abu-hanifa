@@ -44,6 +44,18 @@
     header h1 { margin: 0; font-size: 1.65rem; font-weight: 800; }
     header p { margin: 0.35rem 0 0; font-size: 0.92rem; color: #d1fae5; }
 
+    .date-pill {
+      display: inline-block;
+      margin-top: 0.65rem;
+      padding: 0.28rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(253, 230, 138, 0.55);
+      color: #fef3c7;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
     .container { max-width: 840px; margin: -1.1rem auto 3rem; padding: 0 1rem; position: relative; z-index: 2; }
 
     .card {
@@ -162,6 +174,7 @@
   <div class="bismillah">﴿ وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ ﴾</div>
   <h1>🕌 مَعْهَدُ الإِمَامِ أَبِي حَنِيفَةَ</h1>
   <p>متابعة الصلوات، ورد الحفظ، الذكر اليومي، وأعمال الخير — النتيجة الأسبوعية</p>
+  <div class="date-pill" id="headerDateBadge">📅 اليوم والتاريخ</div>
 </header>
 
 <div class="container">
@@ -183,6 +196,7 @@
         <div style="margin-top: 0.35rem; display: flex; gap: 0.4rem; flex-wrap: wrap;">
           <span class="badge" id="stPoints">0 نقطة هذا الأسبوع</span>
           <span class="badge badge-emerald" id="stLevel">منطلق نحو القمة</span>
+          <span class="badge" id="stTodayLabel">اليوم والتاريخ</span>
         </div>
       </div>
       <div class="actions">
@@ -230,7 +244,7 @@
     <div class="topbar">
       <div>
         <h2 style="margin: 0; font-size: 1.25rem; color: var(--emerald);">لوحة إشراف المعلم</h2>
-        <small style="color: var(--muted);">معهد الإمام أبي حنيفة — النتيجة الأسبوعية (مزامنة سحابية)</small>
+        <small style="color: var(--muted);" id="adminDateSub">معهد الإمام أبي حنيفة — النتيجة الأسبوعية (مزامنة سحابية)</small>
       </div>
       <div class="actions">
         <button type="button" id="resetWeekBtn" class="btn btn-gold btn-sm">🔄 بدء أسبوع جديد</button>
@@ -320,7 +334,44 @@
   let editingNoteStudentId = null;
   let currentView = "loginView";
 
-  const todayKey = () => new Date().toISOString().slice(0, 10);
+  function getLocalDateKey(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatArabicDayAndDate(d = new Date()) {
+    const days = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    return `${days[d.getDay()]} • ${getLocalDateKey(d)}`;
+  }
+
+  function applyDateBadges() {
+    const label = formatArabicDayAndDate(new Date());
+    const headerBadge = document.getElementById("headerDateBadge");
+    const stBadge = document.getElementById("stTodayLabel");
+    const adminSub = document.getElementById("adminDateSub");
+    if (headerBadge) headerBadge.textContent = "📅 " + label;
+    if (stBadge) stBadge.textContent = "📅 " + label;
+    if (adminSub) adminSub.textContent = `معهد الإمام أبي حنيفة — ${label} (النتيجة الأسبوعية)`;
+  }
+
+  function ensureStudentDayState(st) {
+    const today = getLocalDateKey();
+    if (!st.lastDay) {
+      st.lastDay = today;
+      return false;
+    }
+    if (st.lastDay !== today) {
+      st.lastDay = today;
+      st.done = [];
+      st.dhikr = {};
+      return true;
+    }
+    return false;
+  }
+
+  applyDateBadges();
 
   function saveStudents() {
     set(studentsRef, students);
@@ -334,6 +385,11 @@
   onValue(studentsRef, (snapshot) => {
     const val = snapshot.val();
     students = Array.isArray(val) ? val : (val ? Object.values(val) : []);
+    let anyDayChanged = false;
+    students.forEach(s => {
+      if (ensureStudentDayState(s)) anyDayChanged = true;
+    });
+    if (anyDayChanged) saveStudents();
     refreshActiveView();
   });
 
@@ -413,6 +469,7 @@
       div.className = "task-item" + (active ? " active" : "");
       div.innerHTML = `<span>${active ? "✅ " : "⬜ "}${item.label}</span><span class="badge">+${item.pts}</span>`;
       div.addEventListener("click", () => {
+        ensureStudentDayState(st);
         const idx = st.done.indexOf(item.id);
         if (idx > -1) {
           st.done.splice(idx, 1);
@@ -450,12 +507,13 @@
           <button type="button" class="btn btn-outline btn-sm add-10-btn">+10</button>
           <button type="button" class="btn btn-outline btn-sm add-33-btn">+33</button>
           <button type="button" class="btn btn-sm save-dhikr-btn">حفظ العدد</button>
-          <small style="color:var(--muted);">المسجل: <strong>${currentVal}</strong></small>
+          <small style="color:var(--muted);">المسجل لليوم: <strong>${currentVal}</strong></small>
         </div>
       `;
 
       const inputEl = wrap.querySelector(".dhikr-count-input");
       const applyCount = (newCount) => {
+        ensureStudentDayState(st);
         const cleanCount = Math.max(0, Math.floor(Number(newCount) || 0));
         const prevDhikrPts = calcDhikrPoints(st.dhikr);
         st.dhikr[item.id] = cleanCount;
@@ -465,7 +523,7 @@
         const msgEl = document.getElementById("dhikrMsg");
         if (msgEl) {
           msgEl.style.color = "var(--emerald)";
-          msgEl.textContent = `تم حفظ (${cleanCount}) لذكر: ${item.label}.`;
+          msgEl.textContent = `تم حفظ (${cleanCount}) لذكر: ${item.label} (${formatArabicDayAndDate(new Date())}).`;
         }
       };
 
@@ -506,6 +564,9 @@
     currentId = id;
     const st = students.find(s => s.id === id);
     if (!st) return;
+    if (ensureStudentDayState(st)) saveStudents();
+
+    applyDateBadges();
     switchView("studentView");
     document.getElementById("backAdminBtn").classList.toggle("hidden", !isAdmin);
 
@@ -523,6 +584,7 @@
   }
 
   function renderAdmin() {
+    applyDateBadges();
     switchView("adminView");
     const list = document.getElementById("adminStudentsList");
     document.getElementById("stCount").textContent = String(students.length);
@@ -543,7 +605,7 @@
           <strong style="font-size:1.05rem;">${st.name}</strong>
           <small style="color:var(--muted)"> (الرمز: ${st.pin})</small><br>
           <span class="badge">${Number(st.weeklyPoints || 0)} نقطة أسبوعية</span>
-          <small style="color:var(--muted); margin-right:6px;">إنجاز اليوم: ${(st.done && st.done.length) || 0} مهام • ذكر: ${dhikrTotal}</small>
+          <small style="color:var(--muted); margin-right:6px;">إنجاز اليوم: ${(st.done && st.done.length) || 0} مهام • ذكر: ${dhikrTotal} • آخر يوم: ${st.lastDay || getLocalDateKey()}</small>
         </div>
         <div class="actions"></div>
       `;
@@ -562,76 +624,4 @@
       makeBtn("صفحته", "", "", () => renderStudent(st.id));
       makeBtn("+10 حضور/تسميع", "", "#15803d", () => { st.weeklyPoints = Number(st.weeklyPoints || 0) + 10; saveStudents(); });
       makeBtn("-5 تنبيه", "btn-gold", "", () => { st.weeklyPoints = Number(st.weeklyPoints || 0) - 5; saveStudents(); });
-      makeBtn("-10 غياب", "btn-danger", "", () => { st.weeklyPoints = Number(st.weeklyPoints || 0) - 10; saveStudents(); });
-      makeBtn("ملاحظة", "btn-outline", "", () => {
-        editingNoteStudentId = st.id;
-        document.getElementById("noteEditorTitle").textContent = "ملاحظة للطالب (" + st.name + ")";
-        document.getElementById("noteEditorInput").value = st.notes || "";
-        document.getElementById("noteEditorBox").classList.remove("hidden");
-      });
-      makeBtn("حذف", "btn-outline", "", () => {
-        students = students.filter(x => x.id !== st.id);
-        saveStudents();
-        setAdminMsg("تم حذف الطالب (" + st.name + ").", false);
-      });
-
-      list.appendChild(row);
-    });
-  }
-
-  document.getElementById("loginBtn").addEventListener("click", handleLogin);
-  document.getElementById("pinInput").addEventListener("keydown", e => { if (e.key === "Enter") handleLogin(); });
-  document.getElementById("stLogoutBtn").addEventListener("click", handleLogout);
-  document.getElementById("adminLogoutBtn").addEventListener("click", handleLogout);
-  document.getElementById("backAdminBtn").addEventListener("click", renderAdmin);
-
-  document.getElementById("addStudentBtn").addEventListener("click", () => {
-    const nameEl = document.getElementById("newStName");
-    const pinEl = document.getElementById("newStPin");
-    const name = nameEl.value.trim();
-    const pin = pinEl.value.trim();
-
-    if (!name || !/^\d{4}$/.test(pin)) return setAdminMsg("يرجى إدخال اسم الطالب ورمز دخول من 4 أرقام.", true);
-    if (pin === ADMIN_PIN || students.some(s => String(s.pin) === pin)) return setAdminMsg("هذا الرمز مستخدم مسبقاً، اختر رمزاً آخر.", true);
-
-    students.push({
-      id: String(Date.now()) + "_" + Math.floor(Math.random() * 1000),
-      name, pin, weeklyPoints: 0, done: [], dhikr: {}, notes: "", lastDay: todayKey()
-    });
-    saveStudents();
-    nameEl.value = "";
-    pinEl.value = "";
-    setAdminMsg("تمت إضافة الطالب (" + name + ") ومزامنته أونلاين.", false);
-  });
-
-  document.getElementById("resetWeekBtn").addEventListener("click", () => {
-    if (students.length > 0) document.getElementById("confirmResetBox").classList.toggle("hidden");
-  });
-  document.getElementById("confirmResetNo").addEventListener("click", () => {
-    document.getElementById("confirmResetBox").classList.add("hidden");
-  });
-  document.getElementById("confirmResetYes").addEventListener("click", () => {
-    students.forEach(s => { s.weeklyPoints = 0; s.done = []; s.dhikr = {}; });
-    saveStudents();
-    document.getElementById("confirmResetBox").classList.add("hidden");
-    setAdminMsg("تم بدء أسبوع جديد وتصفير نقاط الأسبوع بنجاح.", false);
-  });
-
-  document.getElementById("saveNoteBtn").addEventListener("click", () => {
-    const st = students.find(s => s.id === editingNoteStudentId);
-    if (st) {
-      st.notes = document.getElementById("noteEditorInput").value.trim();
-      saveStudents();
-      setAdminMsg("تم حفظ الملاحظة للطالب (" + st.name + ").", false);
-    }
-    editingNoteStudentId = null;
-    document.getElementById("noteEditorBox").classList.add("hidden");
-  });
-
-  document.getElementById("cancelNoteBtn").addEventListener("click", () => {
-    editingNoteStudentId = null;
-    document.getElementById("noteEditorBox").classList.add("hidden");
-  });
-</script>
-</body>
-</html>
+      makeBtn("-10 غياب", "btn-danger", "", () => { st.weeklyPoints = Number(
