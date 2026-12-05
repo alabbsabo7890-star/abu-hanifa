@@ -77,6 +77,7 @@
       color: #fff; border: none; padding: 0.7rem 1.25rem; border-radius: 12px;
       cursor: pointer; font-weight: 700; font-size: 0.92rem;
       box-shadow: 0 2px 6px rgba(6, 78, 59, 0.2);
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
     }
     .btn-sm { padding: 0.42rem 0.8rem; font-size: 0.82rem; border-radius: 9px; }
     .btn-outline { background: #fff; color: var(--emerald); border: 1.5px solid var(--emerald); box-shadow: none; }
@@ -90,13 +91,28 @@
     input:focus, textarea:focus { outline: none; border-color: var(--emerald-mid); background: #fff; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 0.8rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
 
     .task-item {
       display: flex; align-items: center; justify-content: space-between;
       padding: 0.85rem 1rem; border: 1.5px solid var(--border); border-radius: 13px;
-      cursor: pointer; background: #fff; user-select: none;
+      cursor: pointer; background: #fff; user-select: none; gap: 0.6rem;
     }
     .task-item.active { background: var(--emerald-soft); border-color: var(--emerald-mid); color: var(--emerald); font-weight: 700; }
+
+    .book-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 0.95rem 1rem;
+      margin-bottom: 0.7rem;
+      background: #fafaf9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .book-meta { font-size: 0.86rem; color: var(--muted); margin-top: 0.2rem; word-break: break-word; }
 
     .dhikr-box {
       border: 1.5px solid var(--border);
@@ -177,7 +193,7 @@
     .rank-row.me { background: var(--emerald-soft); border-color: var(--emerald-mid); font-weight: 700; }
 
     .empty-state {
-      text-align: center; padding: 2rem 1rem; color: var(--muted);
+      text-align: center; padding: 1.5rem 1rem; color: var(--muted);
       background: #fafaf9; border-radius: 14px; border: 1.5px dashed #d6d3d1;
     }
 
@@ -190,7 +206,7 @@
 <header>
   <div class="bismillah">﴿ وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ ﴾</div>
   <h1>🕌 مَعْهَدُ الإِمَامِ أَبِي حَنِيفَةَ</h1>
-  <p>متابعة الصلوات، ورد الحفظ، الذكر اليومي، وأعمال الخير — النتيجة الأسبوعية</p>
+  <p>متابعة الصلوات، ورد الحفظ، مكتبة الكتب، الذكر اليومي، وأعمال الخير</p>
   <div class="date-pill" id="headerDateBadge">📅 اليوم والتاريخ</div>
 </header>
 
@@ -230,6 +246,14 @@
     <div class="card">
       <div class="card-header"><h3 class="card-title">📖 ورد القرآن والحفظ</h3><span class="badge">15 نقطة</span></div>
       <div id="quranList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">📚 الكتب المتاحة للتحميل والقراءة</h3>
+        <span class="badge badge-emerald" id="booksCountBadge">0 كتب</span>
+      </div>
+      <div id="studentBooksList"></div>
     </div>
 
     <div class="card">
@@ -297,6 +321,21 @@
     </div>
 
     <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">📚 إضافة كتاب للتحميل (بدون نقاط)</h3>
+        <span class="badge" id="adminBooksCount">0 كتب</span>
+      </div>
+      <div class="grid-3">
+        <input type="text" id="newBookTitle" placeholder="اسم الكتاب" />
+        <input type="url" id="newBookUrl" placeholder="رابط التحميل أو PDF (https://...)" />
+        <input type="text" id="newBookDesc" placeholder="وصف مختصر أو توجيه (اختياري)" />
+      </div>
+      <button type="button" id="addBookBtn" class="btn" style="margin-top: 0.85rem;">إضافة الكتاب للطلاب</button>
+      <div id="bookAdminMsg" class="status-msg"></div>
+      <div id="adminBooksList" style="margin-top: 0.8rem;"></div>
+    </div>
+
+    <div class="card">
       <div class="card-header"><h3 class="card-title">➕ إضافة طالب جديد</h3></div>
       <div class="grid-2">
         <input type="text" id="newStName" placeholder="اسم الطالب" />
@@ -329,7 +368,7 @@
     measurementId: "G-TVXZ0MJZMT"
   };
 
-  const ADMIN_PIN = "3570";
+  const ADMIN_PIN = "3562";
   const PRAYERS = [
     { id: "fajr", label: "صلاة الفجر مع الجماعة", pts: 10 },
     { id: "dhuhr", label: "صلاة الظهر", pts: 5 },
@@ -352,6 +391,7 @@
   ];
 
   let students = [];
+  let books = [];
   let isAdmin = false;
   let currentId = null;
   let editingNoteStudentId = null;
@@ -359,6 +399,7 @@
   let currentView = "loginView";
   let dbReady = false;
   let studentsRef = null;
+  let booksRef = null;
 
   function getLocalDateKey(d) {
     const dt = d || new Date();
@@ -405,6 +446,12 @@
     }
   }
 
+  function saveBooks() {
+    if (dbReady && booksRef) {
+      set(booksRef, books);
+    }
+  }
+
   function refreshActiveView() {
     if (currentView === "adminView") renderAdmin();
     else if (currentView === "studentView" && currentId) renderStudent(currentId);
@@ -434,6 +481,15 @@
     return DHIKR_ITEMS.reduce((sum, item) => sum + Math.max(0, Number(counts[item.id] || 0)), 0);
   }
 
+  function sanitizeUrl(rawUrl) {
+    const trimmed = String(rawUrl || "").trim();
+    if (!trimmed) return "";
+    if (/^https?:\/\//i.test(trimmed) || /^(\.\/|\.\.\/|\/)?[\w./-]+$/i.test(trimmed)) {
+      return trimmed;
+    }
+    return "";
+  }
+
   function switchView(viewId) {
     currentView = viewId;
     ["loginView", "studentView", "adminView"].forEach(id => {
@@ -443,6 +499,12 @@
 
   function setAdminMsg(text, isError) {
     const msg = document.getElementById("adminMsg");
+    msg.style.color = isError ? "var(--danger)" : "var(--emerald)";
+    msg.textContent = text || "";
+  }
+
+  function setBookAdminMsg(text, isError) {
+    const msg = document.getElementById("bookAdminMsg");
     msg.style.color = isError ? "var(--danger)" : "var(--emerald)";
     msg.textContent = text || "";
   }
@@ -499,6 +561,59 @@
         saveStudents();
         renderStudent(st.id);
       });
+      box.appendChild(div);
+    });
+  }
+
+  function renderStudentBooksSection() {
+    const box = document.getElementById("studentBooksList");
+    const badge = document.getElementById("booksCountBadge");
+    box.innerHTML = "";
+
+    if (badge) badge.textContent = books.length + " كتب";
+
+    if (books.length === 0) {
+      box.innerHTML = `<div class="empty-state">لا توجد كتب متاحة للتحميل حالياً.</div>`;
+      return;
+    }
+
+    books.forEach(book => {
+      const safeUrl = sanitizeUrl(book.url);
+      const div = document.createElement("div");
+      div.className = "book-card";
+
+      const info = document.createElement("div");
+      const titleEl = document.createElement("strong");
+      titleEl.style.fontSize = "1rem";
+      titleEl.style.color = "var(--emerald)";
+      titleEl.textContent = "📘 " + (book.title || "كتاب بدون عنوان");
+      info.appendChild(titleEl);
+
+      if (book.desc) {
+        const descEl = document.createElement("div");
+        descEl.className = "book-meta";
+        descEl.textContent = book.desc;
+        info.appendChild(descEl);
+      }
+
+      div.appendChild(info);
+
+      if (safeUrl) {
+        const link = document.createElement("a");
+        link.className = "btn btn-sm";
+        link.href = safeUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.download = "";
+        link.textContent = "⬇️ تحميل الكتاب";
+        div.appendChild(link);
+      } else {
+        const span = document.createElement("span");
+        span.className = "badge";
+        span.textContent = "الرابط غير متاح";
+        div.appendChild(span);
+      }
+
       box.appendChild(div);
     });
   }
@@ -610,14 +725,83 @@
 
     renderChecklist("prayersList", PRAYERS, st);
     renderChecklist("quranList", QURAN, st);
+    renderStudentBooksSection();
     renderDhikrSection(st);
     renderChecklist("deedsList", DEEDS, st);
     renderLeaderboard(st.id);
   }
 
+  function renderAdminBooks() {
+    const list = document.getElementById("adminBooksList");
+    const countEl = document.getElementById("adminBooksCount");
+    if (countEl) countEl.textContent = books.length + " كتب";
+    list.innerHTML = "";
+
+    if (books.length === 0) {
+      list.innerHTML = `<div class="empty-state">لم تُضف كتباً للتحميل بعد. أضف اسم الكتاب ورابطه من الحقول أعلاه.</div>`;
+      return;
+    }
+
+    books.forEach(book => {
+      const row = document.createElement("div");
+      row.className = "student-row";
+
+      const info = document.createElement("div");
+      const titleEl = document.createElement("strong");
+      titleEl.textContent = "📘 " + (book.title || "كتاب");
+      info.appendChild(titleEl);
+
+      if (book.desc) {
+        const descEl = document.createElement("div");
+        descEl.className = "book-meta";
+        descEl.textContent = book.desc;
+        info.appendChild(descEl);
+      }
+
+      if (book.url) {
+        const urlEl = document.createElement("div");
+        urlEl.className = "book-meta";
+        urlEl.textContent = book.url;
+        info.appendChild(urlEl);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const safeUrl = sanitizeUrl(book.url);
+      if (safeUrl) {
+        const openLink = document.createElement("a");
+        openLink.className = "btn btn-outline btn-sm";
+        openLink.href = safeUrl;
+        openLink.target = "_blank";
+        openLink.rel = "noopener noreferrer";
+        openLink.textContent = "معاينة";
+        actions.appendChild(openLink);
+      }
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-outline btn-sm";
+      delBtn.textContent = "حذف";
+      delBtn.addEventListener("click", () => {
+        books = books.filter(b => b.id !== book.id);
+        saveBooks();
+        renderAdminBooks();
+        setBookAdminMsg("تم حذف الكتاب (" + book.title + ").", false);
+      });
+      actions.appendChild(delBtn);
+
+      row.appendChild(info);
+      row.appendChild(actions);
+      list.appendChild(row);
+    });
+  }
+
   function renderAdmin() {
     applyDateBadges();
     switchView("adminView");
+    renderAdminBooks();
+
     const list = document.getElementById("adminStudentsList");
     document.getElementById("stCount").textContent = String(students.length);
     list.innerHTML = "";
@@ -687,6 +871,33 @@
   document.getElementById("stLogoutBtn").addEventListener("click", handleLogout);
   document.getElementById("adminLogoutBtn").addEventListener("click", handleLogout);
   document.getElementById("backAdminBtn").addEventListener("click", renderAdmin);
+
+  document.getElementById("addBookBtn").addEventListener("click", () => {
+    const titleEl = document.getElementById("newBookTitle");
+    const urlEl = document.getElementById("newBookUrl");
+    const descEl = document.getElementById("newBookDesc");
+
+    const title = titleEl.value.trim();
+    const rawUrl = urlEl.value.trim();
+    const desc = descEl.value.trim();
+    const safeUrl = sanitizeUrl(rawUrl);
+
+    if (!title) return setBookAdminMsg("يرجى إدخال اسم الكتاب أولاً.", true);
+    if (!safeUrl) return setBookAdminMsg("يرجى إدخال رابط صحيح يبدأ بـ https:// أو مسار ملف صحيح.", true);
+
+    books.push({
+      id: "book_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      title,
+      url: safeUrl,
+      desc
+    });
+    saveBooks();
+    renderAdminBooks();
+    titleEl.value = "";
+    urlEl.value = "";
+    descEl.value = "";
+    setBookAdminMsg("تمت إضافة كتاب (" + title + ") للتحميل بنجاح.", false);
+  });
 
   document.getElementById("addStudentBtn").addEventListener("click", () => {
     const nameEl = document.getElementById("newStName");
@@ -767,6 +978,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     studentsRef = ref(db, "abi_hanifa/students");
+    booksRef = ref(db, "abi_hanifa/books");
     dbReady = true;
 
     onValue(studentsRef, (snapshot) => {
@@ -777,6 +989,12 @@
         if (ensureStudentDayState(s)) anyDayChanged = true;
       });
       if (anyDayChanged) saveStudents();
+      refreshActiveView();
+    });
+
+    onValue(booksRef, (snapshot) => {
+      const val = snapshot.val();
+      books = Array.isArray(val) ? val : (val ? Object.values(val) : []);
       refreshActiveView();
     });
   } catch (err) {
