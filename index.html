@@ -34,33 +34,33 @@
     header {
       background: linear-gradient(135deg, #022c22 0%, var(--emerald) 55%, var(--emerald-mid) 100%);
       color: #fff;
-      padding: 1.8rem 1rem 2.1rem;
+      padding: 1.6rem 1rem 1.9rem;
       text-align: center;
       border-bottom: 4px solid var(--gold-border);
       box-shadow: 0 6px 20px rgba(6, 78, 59, 0.18);
     }
 
     .bismillah { font-size: 0.92rem; color: #fde68a; margin-bottom: 0.35rem; }
-    header h1 { margin: 0; font-size: 1.65rem; font-weight: 800; }
-    header p { margin: 0.35rem 0 0; font-size: 0.92rem; color: #d1fae5; }
+    header h1 { margin: 0; font-size: 1.6rem; font-weight: 800; }
+    header p { margin: 0.3rem 0 0; font-size: 0.9rem; color: #d1fae5; }
 
     .date-pill {
       display: inline-block;
-      margin-top: 0.65rem;
-      padding: 0.28rem 0.9rem;
+      margin-top: 0.6rem;
+      padding: 0.25rem 0.85rem;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(253, 230, 138, 0.55);
       color: #fef3c7;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
     }
 
-    .container { max-width: 840px; margin: -1.1rem auto 3rem; padding: 0 1rem; position: relative; z-index: 2; }
+    .container { max-width: 860px; margin: -1.1rem auto 3rem; padding: 0 1rem; position: relative; z-index: 2; }
 
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 1.35rem; margin-bottom: 1.15rem;
+      border-radius: 18px; padding: 1.25rem; margin-bottom: 1rem;
       box-shadow: 0 4px 14px rgba(28, 25, 23, 0.04);
     }
 
@@ -74,29 +74,128 @@
 
     .btn {
       background: linear-gradient(135deg, var(--emerald), var(--emerald-mid));
-      color: #fff; border: none; padding: 0.7rem 1.25rem; border-radius: 12px;
-      cursor: pointer; font-weight: 700; font-size: 0.92rem;
+      color: #fff; border: none; padding: 0.68rem 1.2rem; border-radius: 12px;
+      cursor: pointer; font-weight: 700; font-size: 0.9rem;
       box-shadow: 0 2px 6px rgba(6, 78, 59, 0.2);
       text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
     }
-    .btn-sm { padding: 0.42rem 0.8rem; font-size: 0.82rem; border-radius: 9px; }
+    .btn-sm { padding: 0.42rem 0.78rem; font-size: 0.82rem; border-radius: 9px; }
     .btn-outline { background: #fff; color: var(--emerald); border: 1.5px solid var(--emerald); box-shadow: none; }
     .btn-gold { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
 
     input, textarea, select {
-      width: 100%; padding: 0.78rem 0.95rem; border: 1.5px solid #d6d3d1;
+      width: 100%; padding: 0.75rem 0.9rem; border: 1.5px solid #d6d3d1;
       border-radius: 12px; font-size: 1rem; background: #fafaf9; color: var(--text);
     }
     input:focus, textarea:focus, select:focus { outline: none; border-color: var(--emerald-mid); background: #fff; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 0.8rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 0.75rem; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.65rem; }
+
+    /* شريط التبويبات الأفقي يمين ويسار */
+    .tabs-wrapper {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.55rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 3px 10px rgba(28, 25, 23, 0.04);
+      position: sticky;
+      top: 8px;
+      z-index: 10;
+    }
+    .tabs-bar {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 2px;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      border: 1.5px solid var(--border);
+      background: #fafaf9;
+      color: var(--text);
+      padding: 0.5rem 0.9rem;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-mid));
+      color: #fff;
+      border-color: var(--emerald);
+      box-shadow: 0 2px 8px rgba(6, 78, 59, 0.22);
+    }
+    .swipe-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    /* بطاقات الصلوات (حاضر / جماعة) */
+    .prayer-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.7rem;
+      background: #fafaf9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+    .prayer-card.done {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-mid);
+    }
+    .prayer-name {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--emerald);
+    }
+    .prayer-choices {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .choice-pill {
+      border: 1.5px solid #d6d3d1;
+      background: #fff;
+      color: var(--text);
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .choice-pill.selected-present {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .choice-pill.selected-jamaah {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #fff;
+    }
 
     .task-item {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0.85rem 1rem; border: 1.5px solid var(--border); border-radius: 13px;
-      cursor: pointer; background: #fff; user-select: none; gap: 0.6rem;
+      padding: 0.82rem 0.95rem; border: 1.5px solid var(--border); border-radius: 13px;
+      cursor: pointer; background: #fff; user-select: none; gap: 0.5rem;
     }
     .task-item.active { background: var(--emerald-soft); border-color: var(--emerald-mid); color: var(--emerald); font-weight: 700; }
 
@@ -175,8 +274,8 @@
 
     .topbar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;
-      background: #fff; padding: 1.1rem 1.3rem; border-radius: 18px; border: 1px solid var(--border);
-      border-right: 5px solid var(--gold-border); margin-bottom: 1.15rem;
+      background: #fff; padding: 1.05rem 1.25rem; border-radius: 18px; border: 1px solid var(--border);
+      border-right: 5px solid var(--gold-border); margin-bottom: 0.9rem;
     }
 
     .student-row {
@@ -199,7 +298,7 @@
     }
 
     .status-msg { margin-top: 0.6rem; font-size: 0.88rem; font-weight: 700; color: var(--emerald); min-height: 1.2rem; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -207,7 +306,7 @@
 <header>
   <div class="bismillah">﴿ وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ ﴾</div>
   <h1>🕌 مَعْهَدُ الإِمَامِ أَبِي حَنِيفَةَ</h1>
-  <p>متابعة الصلوات، ورد الحفظ، مكتبة الكتب، الذكر اليومي، وأعمال الخير</p>
+  <p>متابعة الصلوات، قيام الليل، ورد الحفظ، مكتبة الكتب، الذكر اليومي، وأعمال الخير</p>
   <div class="date-pill" id="headerDateBadge">📅 اليوم والتاريخ</div>
 </header>
 
@@ -226,7 +325,7 @@
   <div id="studentView" class="hidden">
     <div class="topbar">
       <div>
-        <h2 id="stName" style="margin: 0; font-size: 1.25rem; color: var(--emerald);"></h2>
+        <h2 id="stName" style="margin: 0; font-size: 1.22rem; color: var(--emerald);"></h2>
         <div style="margin-top: 0.35rem; display: flex; gap: 0.4rem; flex-wrap: wrap;">
           <span class="badge" id="stPoints">0 نقطة هذا الأسبوع</span>
           <span class="badge badge-emerald" id="stLevel">منطلق نحو القمة</span>
@@ -240,46 +339,76 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-header"><h3 class="card-title">🕌 الصلوات الخمس</h3><span class="badge">الفجر جماعة 10 نقاط</span></div>
-      <div class="grid-2" id="prayersList"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-header"><h3 class="card-title">📖 ورد القرآن والحفظ</h3><span class="badge">15 نقطة</span></div>
-      <div id="quranList"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">📚 الكتب المتاحة للتحميل والقراءة</h3>
-        <span class="badge badge-emerald" id="booksCountBadge">0 كتب</span>
+    <div class="tabs-wrapper">
+      <div class="tabs-bar" id="studentTabsBar">
+        <button type="button" class="tab-btn active" data-tab="tabPrayers">🕌 الصلوات</button>
+        <button type="button" class="tab-btn" data-tab="tabQiyam">🌙 قيام الليل</button>
+        <button type="button" class="tab-btn" data-tab="tabQuran">📖 القرآن</button>
+        <button type="button" class="tab-btn" data-tab="tabBooks">📚 الكتب</button>
+        <button type="button" class="tab-btn" data-tab="tabDhikr">📿 الذكر</button>
+        <button type="button" class="tab-btn" data-tab="tabDeeds">🌿 الخير</button>
+        <button type="button" class="tab-btn" data-tab="tabNotes">📝 الملاحظات</button>
+        <button type="button" class="tab-btn" data-tab="tabHonor">🏆 الشرف</button>
       </div>
-      <div id="studentBooksList"></div>
+      <div class="swipe-hint">↔️ اضغط على التبويب أو اسحب يميناً ويساراً للتنقل بين الأقسام</div>
     </div>
 
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">📿 الذكر اليومي وعداد التسبيح</h3>
-        <span class="badge" id="dhikrTotalBadge">مجموع اليوم: 0 ذكر</span>
+    <div id="tabSwipeArea">
+      <div id="tabPrayers" class="tab-panel card">
+        <div class="card-header">
+          <h3 class="card-title">🕌 الصلوات الخمس</h3>
+          <span class="badge">الفجر: 50 حاضر / 200 جماعة • البقية: 25 / 100</span>
+        </div>
+        <div id="prayersList"></div>
       </div>
-      <div id="dhikrList"></div>
-      <div id="dhikrMsg" class="status-msg"></div>
-    </div>
 
-    <div class="card">
-      <div class="card-header"><h3 class="card-title">🌿 أعمال الخير والآداب</h3><span class="badge">5 نقاط لكل عمل</span></div>
-      <div class="grid-2" id="deedsList"></div>
-    </div>
+      <div id="tabQiyam" class="tab-panel card hidden">
+        <div class="card-header">
+          <h3 class="card-title">🌙 قيام الليل وصلاة الوتر</h3>
+          <span class="badge">اختر عدد الركعات لليلة</span>
+        </div>
+        <h4 style="margin: 0 0 0.6rem; color: var(--emerald); font-size: 0.96rem;">✨ ركعات قيام الليل</h4>
+        <div class="grid-4" id="qiyamList" style="margin-bottom: 1.1rem;"></div>
+        <h4 style="margin: 0 0 0.6rem; color: var(--emerald); font-size: 0.96rem;">🕯️ صلاة الوتر</h4>
+        <div class="grid-2" id="witrList"></div>
+      </div>
 
-    <div class="card">
-      <div class="card-header"><h3 class="card-title">📝 توجيهات وملاحظات الأستاذ</h3></div>
-      <p id="stNotes" style="margin: 0; color: var(--text);"></p>
-    </div>
+      <div id="tabQuran" class="tab-panel card hidden">
+        <div class="card-header"><h3 class="card-title">📖 ورد القرآن والحفظ</h3><span class="badge">15 نقطة</span></div>
+        <div id="quranList"></div>
+      </div>
 
-    <div class="card">
-      <div class="card-header"><h3 class="card-title">🏆 لوحة الشرف الأسبوعية</h3><small style="color: var(--muted);">العبد الفقير إلى الله تعالى • مع توضيح الشعبة</small></div>
-      <div id="leaderboard"></div>
+      <div id="tabBooks" class="tab-panel card hidden">
+        <div class="card-header">
+          <h3 class="card-title">📚 الكتب المتاحة للتحميل والقراءة</h3>
+          <span class="badge badge-emerald" id="booksCountBadge">0 كتب</span>
+        </div>
+        <div id="studentBooksList"></div>
+      </div>
+
+      <div id="tabDhikr" class="tab-panel card hidden">
+        <div class="card-header">
+          <h3 class="card-title">📿 الذكر اليومي وعداد التسبيح</h3>
+          <span class="badge" id="dhikrTotalBadge">مجموع اليوم: 0 ذكر</span>
+        </div>
+        <div id="dhikrList"></div>
+        <div id="dhikrMsg" class="status-msg"></div>
+      </div>
+
+      <div id="tabDeeds" class="tab-panel card hidden">
+        <div class="card-header"><h3 class="card-title">🌿 أعمال الخير والآداب</h3><span class="badge">5 نقاط لكل عمل</span></div>
+        <div class="grid-2" id="deedsList"></div>
+      </div>
+
+      <div id="tabNotes" class="tab-panel card hidden">
+        <div class="card-header"><h3 class="card-title">📝 توجيهات وملاحظات الأستاذ</h3></div>
+        <p id="stNotes" style="margin: 0; color: var(--text);"></p>
+      </div>
+
+      <div id="tabHonor" class="tab-panel card hidden">
+        <div class="card-header"><h3 class="card-title">🏆 لوحة الشرف الأسبوعية</h3><small style="color: var(--muted);">العبد الفقير إلى الله تعالى • مع توضيح الشعبة</small></div>
+        <div id="leaderboard"></div>
+      </div>
     </div>
   </div>
 
@@ -325,7 +454,7 @@
 
     <div id="pointsEditorBox" class="card hidden" style="border-color: var(--emerald-mid); background: var(--emerald-soft);">
       <h4 id="pointsEditorTitle" style="margin: 0 0 0.5rem; color: var(--emerald);"></h4>
-      <input type="number" id="pointsEditorInput" step="1" placeholder="مثال: 15 أو -25"
+      <input type="number" id="pointsEditorInput" step="1" placeholder="مثال: 50 أو -100"
              style="max-width: 240px; text-align: center; font-size: 1.15rem; font-weight: 700; background: #fff;" />
       <div id="pointsEditorMsg" class="status-msg" style="color: var(--danger);"></div>
       <div class="actions" style="margin-top: 0.55rem;">
@@ -393,13 +522,40 @@
   const GHAZALI_SECTION = "منصة الإمام أبي حامد الغزالي";
   const DEFAULT_SECTION = "الشعبة العامة";
 
-  const PRAYERS = [
-    { id: "fajr", label: "صلاة الفجر مع الجماعة", pts: 10 },
-    { id: "dhuhr", label: "صلاة الظهر", pts: 5 },
-    { id: "asr", label: "صلاة العصر", pts: 5 },
-    { id: "maghrib", label: "صلاة المغرب", pts: 5 },
-    { id: "isha", label: "صلاة العشاء", pts: 5 }
+  const TAB_ORDER = [
+    "tabPrayers",
+    "tabQiyam",
+    "tabQuran",
+    "tabBooks",
+    "tabDhikr",
+    "tabDeeds",
+    "tabNotes",
+    "tabHonor"
   ];
+
+  // الصلوات الخمس: الفجر (50 حاضر / 200 جماعة)، البقية (25 حاضر / 100 جماعة)
+  const PRAYERS_CONFIG = [
+    { id: "fajr", label: "صلاة الفجر", presentPts: 50, jamaahPts: 200 },
+    { id: "dhuhr", label: "صلاة الظهر", presentPts: 25, jamaahPts: 100 },
+    { id: "asr", label: "صلاة العصر", presentPts: 25, jamaahPts: 100 },
+    { id: "maghrib", label: "صلاة المغرب", presentPts: 25, jamaahPts: 100 },
+    { id: "isha", label: "صلاة العشاء", presentPts: 25, jamaahPts: 100 }
+  ];
+
+  // قيام الليل (اختيار واحد في الليلة)
+  const QIYAM_OPTIONS = [
+    { id: "qiyam_2", label: "ركعتان (2)", pts: 20 },
+    { id: "qiyam_4", label: "أربع ركعات (4)", pts: 40 },
+    { id: "qiyam_6", label: "ست ركعات (6)", pts: 60 },
+    { id: "qiyam_8", label: "ثماني ركعات (8)", pts: 80 }
+  ];
+
+  // صلاة الوتر (اختيار واحد في الليلة)
+  const WITR_OPTIONS = [
+    { id: "witr_1", label: "الوتر ركعة واحدة (1)", pts: 15 },
+    { id: "witr_3", label: "الوتر ثلاث ركعات (3)", pts: 30 }
+  ];
+
   const QURAN = [{ id: "quran_wird", label: "إتمام ورد الحفظ والمراجعة اليومي", pts: 15 }];
   const DHIKR_ITEMS = [
     { id: "istighfar", label: "الاستغفار (أستغفر الله العظيم)", unitStep: 25, ptsPerStep: 5 },
@@ -422,6 +578,7 @@
   let editingPinStudentId = null;
   let editingPointsStudentId = null;
   let currentView = "loginView";
+  let activeStudentTab = "tabPrayers";
   let dbReady = false;
   let db = null;
   let booksRef = null;
@@ -512,8 +669,8 @@
   }
 
   function getLevel(pts) {
-    if (pts >= 120) return "🥇 طالب متميز";
-    if (pts >= 60) return "🥈 مجتهد ومثابر";
+    if (pts >= 1500) return "🥇 طالب متميز";
+    if (pts >= 600) return "🥈 مجتهد ومثابر";
     return "🌱 منطلق نحو القمة";
   }
 
@@ -551,6 +708,32 @@
     });
   }
 
+  function selectStudentTab(tabId) {
+    if (!TAB_ORDER.includes(tabId)) return;
+    activeStudentTab = tabId;
+
+    document.querySelectorAll("#studentTabsBar .tab-btn").forEach(btn => {
+      const isMatch = btn.getAttribute("data-tab") === tabId;
+      btn.classList.toggle("active", isMatch);
+      if (isMatch) {
+        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    });
+
+    TAB_ORDER.forEach(id => {
+      const panel = document.getElementById(id);
+      if (panel) panel.classList.toggle("hidden", id !== tabId);
+    });
+  }
+
+  function stepStudentTab(direction) {
+    // direction: +1 للتالي (سحب لليسار في RTL) أو -1 للسابق (سحب لليمين)
+    const idx = TAB_ORDER.indexOf(activeStudentTab);
+    if (idx === -1) return;
+    const nextIdx = (idx + direction + TAB_ORDER.length) % TAB_ORDER.length;
+    selectStudentTab(TAB_ORDER[nextIdx]);
+  }
+
   function setAdminMsg(text, isError) {
     const msg = document.getElementById("adminMsg");
     msg.style.color = isError ? "var(--danger)" : "var(--emerald)";
@@ -586,6 +769,7 @@
     const st = students.find(s => String(s.pin) === pin);
     if (st) {
       isAdmin = false;
+      activeStudentTab = "tabPrayers";
       renderStudent(st.id);
     } else {
       errEl.textContent = "الرمز غير صحيح أو غير مسجّل.";
@@ -600,6 +784,126 @@
     editingPointsStudentId = null;
     document.getElementById("pinInput").value = "";
     switchView("loginView");
+  }
+
+  // الصلوات الخمس: اختيار حاضر أو جماعة لكل صلاة
+  function renderPrayersSection(st) {
+    const box = document.getElementById("prayersList");
+    box.innerHTML = "";
+    st.done = Array.isArray(st.done) ? st.done : [];
+    st.weeklyPoints = Number(st.weeklyPoints || 0);
+
+    PRAYERS_CONFIG.forEach(p => {
+      const presentKey = p.id + "_present";
+      const jamaahKey = p.id + "_jamaah";
+      const hasPresent = st.done.includes(presentKey);
+      const hasJamaah = st.done.includes(jamaahKey);
+
+      const card = document.createElement("div");
+      card.className = "prayer-card" + (hasPresent || hasJamaah ? " done" : "");
+
+      const title = document.createElement("div");
+      title.className = "prayer-name";
+      title.textContent = (hasJamaah ? "🕌 " : hasPresent ? "✅ " : "⬜ ") + p.label;
+
+      const choices = document.createElement("div");
+      choices.className = "prayer-choices";
+
+      const btnPresent = document.createElement("button");
+      btnPresent.type = "button";
+      btnPresent.className = "choice-pill" + (hasPresent ? " selected-present" : "");
+      btnPresent.textContent = `${hasPresent ? "✅ " : ""}حاضر (+${p.presentPts})`;
+
+      const btnJamaah = document.createElement("button");
+      btnJamaah.type = "button";
+      btnJamaah.className = "choice-pill" + (hasJamaah ? " selected-jamaah" : "");
+      btnJamaah.textContent = `${hasJamaah ? "✅ " : ""}جماعة (+${p.jamaahPts})`;
+
+      btnPresent.addEventListener("click", () => {
+        ensureStudentDayState(st);
+        const idxP = st.done.indexOf(presentKey);
+        const idxJ = st.done.indexOf(jamaahKey);
+
+        if (idxP > -1) {
+          st.done.splice(idxP, 1);
+          st.weeklyPoints -= p.presentPts;
+        } else {
+          if (idxJ > -1) {
+            st.done.splice(idxJ, 1);
+            st.weeklyPoints -= p.jamaahPts;
+          }
+          st.done.push(presentKey);
+          st.weeklyPoints += p.presentPts;
+        }
+        saveSingleStudent(st);
+        renderStudent(st.id);
+      });
+
+      btnJamaah.addEventListener("click", () => {
+        ensureStudentDayState(st);
+        const idxP = st.done.indexOf(presentKey);
+        const idxJ = st.done.indexOf(jamaahKey);
+
+        if (idxJ > -1) {
+          st.done.splice(idxJ, 1);
+          st.weeklyPoints -= p.jamaahPts;
+        } else {
+          if (idxP > -1) {
+            st.done.splice(idxP, 1);
+            st.weeklyPoints -= p.presentPts;
+          }
+          st.done.push(jamaahKey);
+          st.weeklyPoints += p.jamaahPts;
+        }
+        saveSingleStudent(st);
+        renderStudent(st.id);
+      });
+
+      choices.appendChild(btnPresent);
+      choices.appendChild(btnJamaah);
+      card.appendChild(title);
+      card.appendChild(choices);
+      box.appendChild(card);
+    });
+  }
+
+  // مجموعة اختيار واحد فقط (لقيام الليل أو للوتر)
+  function renderExclusiveGroup(containerId, optionsList, st) {
+    const box = document.getElementById(containerId);
+    box.innerHTML = "";
+    st.done = Array.isArray(st.done) ? st.done : [];
+    st.weeklyPoints = Number(st.weeklyPoints || 0);
+
+    optionsList.forEach(opt => {
+      const isSelected = st.done.includes(opt.id);
+      const div = document.createElement("div");
+      div.className = "task-item" + (isSelected ? " active" : "");
+      div.innerHTML = `<span>${isSelected ? "✅ " : "⬜ "}${opt.label}</span><span class="badge">+${opt.pts}</span>`;
+
+      div.addEventListener("click", () => {
+        ensureStudentDayState(st);
+        if (isSelected) {
+          const idx = st.done.indexOf(opt.id);
+          if (idx > -1) st.done.splice(idx, 1);
+          st.weeklyPoints -= opt.pts;
+        } else {
+          // إزالة أي خيار آخر من نفس المجموعة وخصم نقاطه قبل تفعيل الجديد
+          optionsList.forEach(other => {
+            const otherIdx = st.done.indexOf(other.id);
+            if (otherIdx > -1) {
+              st.done.splice(otherIdx, 1);
+              st.weeklyPoints -= other.pts;
+            }
+          });
+          st.done.push(opt.id);
+          st.weeklyPoints += opt.pts;
+        }
+        saveSingleStudent(st);
+        renderStudent(st.id);
+      });
+
+      box.appendChild(div);
+    });
   }
 
   function renderChecklist(containerId, list, st) {
@@ -793,6 +1097,7 @@
 
     applyDateBadges();
     switchView("studentView");
+    selectStudentTab(activeStudentTab);
     document.getElementById("backAdminBtn").classList.toggle("hidden", !isAdmin);
 
     const pts = Number(st.weeklyPoints || 0);
@@ -803,7 +1108,9 @@
     document.getElementById("stSectionBadge").textContent = "🏛️ " + secName;
     document.getElementById("stNotes").textContent = st.notes || "لا توجد ملاحظات مسجلة حالياً، بارك الله في همتك.";
 
-    renderChecklist("prayersList", PRAYERS, st);
+    renderPrayersSection(st);
+    renderExclusiveGroup("qiyamList", QIYAM_OPTIONS, st);
+    renderExclusiveGroup("witrList", WITR_OPTIONS, st);
     renderChecklist("quranList", QURAN, st);
     renderStudentBooksSection();
     renderDhikrSection(st);
@@ -928,7 +1235,10 @@
         actions.appendChild(b);
       };
 
-      makeBtn("صفحته", "", "", () => renderStudent(st.id));
+      makeBtn("صفحته", "", "", () => {
+        activeStudentTab = "tabPrayers";
+        renderStudent(st.id);
+      });
       makeBtn(isGhazali ? "نقل للعامة" : "نقل للغزالي", "btn-outline", "", () => {
         st.section = isGhazali ? DEFAULT_SECTION : GHAZALI_SECTION;
         saveSingleStudent(st);
@@ -994,6 +1304,35 @@
   }
 
   applyDateBadges();
+
+  // ربط أزرار التبويبات الأفقية
+  document.querySelectorAll("#studentTabsBar .tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetTab = btn.getAttribute("data-tab");
+      selectStudentTab(targetTab);
+    });
+  });
+
+  // دعم السحب يمين ويسار (Swipe) للتنقل بين التبويبات على الهاتف
+  let touchStartX = 0;
+  let touchStartY = 0;
+  const swipeArea = document.getElementById("tabSwipeArea");
+  swipeArea.addEventListener("touchstart", (e) => {
+    if (!e.changedTouches || !e.changedTouches[0]) return;
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+  }, { passive: true });
+
+  swipeArea.addEventListener("touchend", (e) => {
+    if (!e.changedTouches || !e.changedTouches[0]) return;
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    const dy = e.changedTouches[0].screenY - touchStartY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      // في اتجاه RTL: السحب لليمين (dx > 0) ينقل للتبويب التالي، والسحب لليسار (dx < 0) يعيد للسابق
+      if (dx > 0) stepStudentTab(1);
+      else stepStudentTab(-1);
+    }
+  }, { passive: true });
 
   document.getElementById("loginBtn").addEventListener("click", handleLogin);
   document.getElementById("pinInput").addEventListener("keydown", e => { if (e.key === "Enter") handleLogin(); });
