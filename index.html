@@ -84,11 +84,11 @@
     .btn-gold { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
 
-    input, textarea {
+    input, textarea, select {
       width: 100%; padding: 0.78rem 0.95rem; border: 1.5px solid #d6d3d1;
-      border-radius: 12px; font-size: 1rem; background: #fafaf9;
+      border-radius: 12px; font-size: 1rem; background: #fafaf9; color: var(--text);
     }
-    input:focus, textarea:focus { outline: none; border-color: var(--emerald-mid); background: #fff; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--emerald-mid); background: #fff; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 0.8rem; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
@@ -171,6 +171,7 @@
       color: var(--gold); border: 1px solid #fde68a;
     }
     .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: #a7f3d0; }
+    .badge-ghazali { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
 
     .topbar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;
@@ -188,7 +189,7 @@
     .rank-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 0.65rem 0.9rem; border-radius: 12px; margin-bottom: 0.45rem;
-      background: #fafaf9; border: 1px solid #f5f5f4;
+      background: #fafaf9; border: 1px solid #f5f5f4; gap: 0.5rem; flex-wrap: wrap;
     }
     .rank-row.me { background: var(--emerald-soft); border-color: var(--emerald-mid); font-weight: 700; }
 
@@ -229,6 +230,7 @@
         <div style="margin-top: 0.35rem; display: flex; gap: 0.4rem; flex-wrap: wrap;">
           <span class="badge" id="stPoints">0 نقطة هذا الأسبوع</span>
           <span class="badge badge-emerald" id="stLevel">منطلق نحو القمة</span>
+          <span class="badge badge-ghazali" id="stSectionBadge">الشعبة العامة</span>
           <span class="badge" id="stTodayLabel">اليوم والتاريخ</span>
         </div>
       </div>
@@ -276,7 +278,7 @@
     </div>
 
     <div class="card">
-      <div class="card-header"><h3 class="card-title">🏆 لوحة الشرف الأسبوعية</h3><small style="color: var(--muted);">النقاط والترتيب (جميع الأسماء مجهولة)</small></div>
+      <div class="card-header"><h3 class="card-title">🏆 لوحة الشرف الأسبوعية</h3><small style="color: var(--muted);">العبد الفقير إلى الله تعالى • مع توضيح الشعبة</small></div>
       <div id="leaderboard"></div>
     </div>
   </div>
@@ -349,16 +351,23 @@
 
     <div class="card">
       <div class="card-header"><h3 class="card-title">➕ إضافة طالب جديد</h3></div>
-      <div class="grid-2">
+      <div class="grid-3">
         <input type="text" id="newStName" placeholder="اسم الطالب" />
         <input type="text" id="newStPin" maxlength="4" inputmode="numeric" placeholder="رمز الدخول الخاص به (4 أرقام)" />
+        <select id="newStSection" aria-label="اختيار الشعبة">
+          <option value="عام">الشعبة العامة</option>
+          <option value="منصة الإمام أبي حامد الغزالي">منصة الإمام أبي حامد الغزالي</option>
+        </select>
       </div>
       <button type="button" id="addStudentBtn" class="btn" style="margin-top: 0.9rem;">إضافة الطالب</button>
       <div id="adminMsg" class="status-msg"></div>
     </div>
 
     <div class="card">
-      <div class="card-header"><h3 class="card-title">👥 طلاب المعهد (<span id="stCount">0</span>)</h3><small style="color: var(--muted);">مرتبون حسب نتيجة الأسبوع</small></div>
+      <div class="card-header">
+        <h3 class="card-title">👥 طلاب المعهد (<span id="stCount">0</span>)</h3>
+        <small style="color: var(--muted);">مرتبون حسب نتيجة الأسبوع • شعبة الغزالي: <span id="ghazaliCount">0</span></small>
+      </div>
       <div id="adminStudentsList"></div>
     </div>
   </div>
@@ -381,6 +390,9 @@
   };
 
   const ADMIN_PIN = "2653";
+  const GHAZALI_SECTION = "منصة الإمام أبي حامد الغزالي";
+  const DEFAULT_SECTION = "الشعبة العامة";
+
   const PRAYERS = [
     { id: "fajr", label: "صلاة الفجر مع الجماعة", pts: 10 },
     { id: "dhuhr", label: "صلاة الظهر", pts: 5 },
@@ -413,6 +425,16 @@
   let dbReady = false;
   let db = null;
   let booksRef = null;
+
+  function normalizeSection(rawSec) {
+    const val = String(rawSec || "").trim();
+    if (val === GHAZALI_SECTION || val.includes("الغزالي")) return GHAZALI_SECTION;
+    return DEFAULT_SECTION;
+  }
+
+  function isGhazaliStudent(st) {
+    return normalizeSection(st && st.section) === GHAZALI_SECTION;
+  }
 
   function getStandardDateKey(d) {
     const dt = d || new Date();
@@ -463,6 +485,7 @@
       id: String(st.id),
       name: String(st.name || ""),
       pin: String(st.pin || ""),
+      section: normalizeSection(st.section),
       weeklyPoints: Number(st.weeklyPoints || 0),
       done: Array.isArray(st.done) ? st.done : [],
       dhikr: (st.dhikr && typeof st.dhikr === "object") ? st.dhikr : {},
@@ -743,10 +766,21 @@
     sorted.forEach((s, idx) => {
       const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + (idx + 1);
       const isMe = s.id === myId;
-      const anonLabel = `طالب مجهول #${idx + 1}` + (isMe ? " (سطرك)" : "");
+      const secName = normalizeSection(s.section);
+      const isGhazali = secName === GHAZALI_SECTION;
+      const anonLabel = `العبد الفقير إلى الله تعالى #${idx + 1}` + (isMe ? " (سطرك)" : "");
+      const secBadge = isGhazali
+        ? `<span class="badge badge-ghazali">${GHAZALI_SECTION}</span>`
+        : `<span class="badge badge-emerald">${DEFAULT_SECTION}</span>`;
       const row = document.createElement("div");
       row.className = "rank-row" + (isMe ? " me" : "");
-      row.innerHTML = `<span>${medal} ${anonLabel}</span><span class="badge">${Number(s.weeklyPoints || 0)} نقطة</span>`;
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+          <span>${medal} ${anonLabel}</span>
+          ${secBadge}
+        </div>
+        <span class="badge">${Number(s.weeklyPoints || 0)} نقطة</span>
+      `;
       board.appendChild(row);
     });
   }
@@ -762,9 +796,11 @@
     document.getElementById("backAdminBtn").classList.toggle("hidden", !isAdmin);
 
     const pts = Number(st.weeklyPoints || 0);
+    const secName = normalizeSection(st.section);
     document.getElementById("stName").textContent = "حيّاك الله يا " + st.name;
     document.getElementById("stPoints").textContent = pts + " نقطة هذا الأسبوع";
     document.getElementById("stLevel").textContent = getLevel(pts);
+    document.getElementById("stSectionBadge").textContent = "🏛️ " + secName;
     document.getElementById("stNotes").textContent = st.notes || "لا توجد ملاحظات مسجلة حالياً، بارك الله في همتك.";
 
     renderChecklist("prayersList", PRAYERS, st);
@@ -848,6 +884,10 @@
 
     const list = document.getElementById("adminStudentsList");
     document.getElementById("stCount").textContent = String(students.length);
+    const ghazaliCountEl = document.getElementById("ghazaliCount");
+    if (ghazaliCountEl) {
+      ghazaliCountEl.textContent = String(students.filter(s => isGhazaliStudent(s)).length);
+    }
     list.innerHTML = "";
 
     if (students.length === 0) {
@@ -858,12 +898,19 @@
     const sorted = students.slice().sort((a, b) => Number(b.weeklyPoints || 0) - Number(a.weeklyPoints || 0));
     sorted.forEach(st => {
       const dhikrTotal = getDhikrTotalCount(st.dhikr);
+      const secName = normalizeSection(st.section);
+      const isGhazali = secName === GHAZALI_SECTION;
+      const secBadge = isGhazali
+        ? `<span class="badge badge-ghazali">${GHAZALI_SECTION}</span>`
+        : `<span class="badge badge-emerald">${DEFAULT_SECTION}</span>`;
+
       const row = document.createElement("div");
       row.className = "student-row";
       row.innerHTML = `
         <div>
           <strong style="font-size:1.05rem;">${st.name}</strong>
-          <small style="color:var(--muted)"> (الرمز: ${st.pin})</small><br>
+          <small style="color:var(--muted)"> (الرمز: ${st.pin})</small>
+          ${secBadge}<br>
           <span class="badge">${Number(st.weeklyPoints || 0)} نقطة أسبوعية</span>
           <small style="color:var(--muted); margin-right:6px;">إنجاز اليوم: ${(st.done && st.done.length) || 0} مهام • ذكر: ${dhikrTotal} • آخر يوم: ${st.lastDay || getStandardDateKey()}</small>
         </div>
@@ -882,6 +929,12 @@
       };
 
       makeBtn("صفحته", "", "", () => renderStudent(st.id));
+      makeBtn(isGhazali ? "نقل للعامة" : "نقل للغزالي", "btn-outline", "", () => {
+        st.section = isGhazali ? DEFAULT_SECTION : GHAZALI_SECTION;
+        saveSingleStudent(st);
+        renderAdmin();
+        setAdminMsg("تم نقل (" + st.name + ") إلى شعبة (" + st.section + ").", false);
+      });
       makeBtn("تعديل نقاط", "btn-outline", "", () => {
         editingPointsStudentId = st.id;
         setPointsEditorMsg("");
@@ -978,8 +1031,10 @@
   document.getElementById("addStudentBtn").addEventListener("click", () => {
     const nameEl = document.getElementById("newStName");
     const pinEl = document.getElementById("newStPin");
+    const secEl = document.getElementById("newStSection");
     const name = nameEl.value.trim();
     const pin = pinEl.value.trim();
+    const section = normalizeSection(secEl.value);
 
     if (!name || !/^\d{4}$/.test(pin)) return setAdminMsg("يرجى إدخال اسم الطالب ورمز دخول من 4 أرقام.", true);
     if (pin === ADMIN_PIN || students.some(s => String(s.pin) === pin)) return setAdminMsg("هذا الرمز مستخدم مسبقاً، اختر رمزاً آخر.", true);
@@ -988,6 +1043,7 @@
       id: String(Date.now()) + "_" + Math.floor(Math.random() * 1000),
       name,
       pin,
+      section,
       weeklyPoints: 0,
       done: [],
       dhikr: {},
@@ -999,7 +1055,8 @@
     renderAdmin();
     nameEl.value = "";
     pinEl.value = "";
-    setAdminMsg("تمت إضافة الطالب (" + name + ") وحفظه في مساره المستقل.", false);
+    secEl.value = "عام";
+    setAdminMsg("تمت إضافة الطالب (" + name + ") في شعبة (" + section + ") وحفظه في مساره المستقل.", false);
   });
 
   document.getElementById("savePointsBtn").addEventListener("click", () => {
@@ -1116,6 +1173,7 @@
           ...s,
           id: String(s.id),
           pin: String(s.pin),
+          section: normalizeSection(s.section),
           done: Array.isArray(s.done) ? s.done : [],
           dhikr: (s.dhikr && typeof s.dhikr === "object") ? s.dhikr : {},
           weeklyPoints: Number(s.weeklyPoints || 0),
