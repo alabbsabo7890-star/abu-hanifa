@@ -94,7 +94,6 @@
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.65rem; }
 
-    /* شريط التبويبات الأفقي يمين ويسار */
     .tabs-wrapper {
       background: #fff;
       border: 1px solid var(--border);
@@ -141,7 +140,6 @@
       margin-top: 0.35rem;
     }
 
-    /* بطاقات الصلوات (حاضر / جماعة) */
     .prayer-card {
       border: 1.5px solid var(--border);
       border-radius: 14px;
@@ -198,6 +196,21 @@
       cursor: pointer; background: #fff; user-select: none; gap: 0.5rem;
     }
     .task-item.active { background: var(--emerald-soft); border-color: var(--emerald-mid); color: var(--emerald); font-weight: 700; }
+
+    .quran-page-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      padding: 0.7rem 0.9rem;
+      border: 1.5px solid #e7e5e4;
+      border-radius: 12px;
+      background: #fafaf9;
+      margin-bottom: 0.5rem;
+    }
+    .quran-page-item.hifz { border-right: 4px solid var(--emerald-mid); background: var(--emerald-soft); }
+    .quran-page-item.murajaah { border-right: 4px solid var(--gold-border); background: #fffbeb; }
 
     .book-card {
       border: 1.5px solid var(--border);
@@ -271,6 +284,7 @@
     }
     .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: #a7f3d0; }
     .badge-ghazali { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+    .badge-day { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
 
     .topbar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;
@@ -327,6 +341,7 @@
       <div>
         <h2 id="stName" style="margin: 0; font-size: 1.22rem; color: var(--emerald);"></h2>
         <div style="margin-top: 0.35rem; display: flex; gap: 0.4rem; flex-wrap: wrap;">
+          <span class="badge badge-day" id="stDayPoints">0 نقطة اليوم</span>
           <span class="badge" id="stPoints">0 نقطة هذا الأسبوع</span>
           <span class="badge badge-emerald" id="stLevel">منطلق نحو القمة</span>
           <span class="badge badge-ghazali" id="stSectionBadge">الشعبة العامة</span>
@@ -376,6 +391,14 @@
       <div id="tabQuran" class="tab-panel card hidden">
         <div class="card-header"><h3 class="card-title">📖 ورد القرآن والحفظ</h3><span class="badge">15 نقطة</span></div>
         <div id="quranList"></div>
+
+        <div style="margin-top: 1.2rem; padding-top: 1rem; border-top: 1.5px solid #f5f5f4;">
+          <div class="card-header" style="border-bottom: none; padding-bottom: 0.25rem; margin-bottom: 0.65rem;">
+            <h4 class="card-title" style="font-size: 0.98rem;">📌 قائمة صفحات القرآن المسجلة لك</h4>
+            <span class="badge badge-emerald" id="studentQuranPagesCount">0 صفحات</span>
+          </div>
+          <div id="studentQuranPagesList"></div>
+        </div>
       </div>
 
       <div id="tabBooks" class="tab-panel card hidden">
@@ -439,6 +462,27 @@
         <button type="button" id="saveNoteBtn" class="btn btn-sm">حفظ الملاحظة</button>
         <button type="button" id="cancelNoteBtn" class="btn btn-outline btn-sm">إلغاء</button>
       </div>
+    </div>
+
+    <div id="quranPagesEditorBox" class="card hidden" style="border-color: var(--emerald-mid); background: var(--emerald-soft);">
+      <div class="card-header" style="border-bottom-color: #a7f3d0; padding-bottom: 0.5rem; margin-bottom: 0.8rem;">
+        <h4 id="quranPagesEditorTitle" style="margin: 0; color: var(--emerald);"></h4>
+        <button type="button" id="closeQuranPagesBtn" class="btn btn-outline btn-sm">إغلاق</button>
+      </div>
+      <div class="grid-3">
+        <input type="text" id="newQuranPageInput" placeholder="الصفحة أو النطاق (مثال: 45 أو 1-10)" style="background:#fff;" />
+        <select id="newQuranTypeInput" style="background:#fff;">
+          <option value="حفظ">حفظ</option>
+          <option value="مراجعة">مراجعة</option>
+          <option value="تلاوة">تلاوة</option>
+        </select>
+        <input type="text" id="newQuranNoteInput" placeholder="ملاحظة أو سورة (اختياري)" style="background:#fff;" />
+      </div>
+      <div class="actions" style="margin-top: 0.65rem;">
+        <button type="button" id="addQuranPageBtn" class="btn btn-sm">➕ إضافة للقائمة</button>
+      </div>
+      <div id="quranPagesEditorMsg" class="status-msg"></div>
+      <div id="adminStudentQuranPagesList" style="margin-top: 0.75rem;"></div>
     </div>
 
     <div id="pinEditorBox" class="card hidden" style="border-color: var(--gold-border); background: #fffbeb;">
@@ -533,7 +577,6 @@
     "tabHonor"
   ];
 
-  // الصلوات الخمس: الفجر (50 حاضر / 200 جماعة)، البقية (25 حاضر / 100 جماعة)
   const PRAYERS_CONFIG = [
     { id: "fajr", label: "صلاة الفجر", presentPts: 50, jamaahPts: 200 },
     { id: "dhuhr", label: "صلاة الظهر", presentPts: 25, jamaahPts: 100 },
@@ -542,7 +585,6 @@
     { id: "isha", label: "صلاة العشاء", presentPts: 25, jamaahPts: 100 }
   ];
 
-  // قيام الليل (اختيار واحد في الليلة)
   const QIYAM_OPTIONS = [
     { id: "qiyam_2", label: "ركعتان (2)", pts: 20 },
     { id: "qiyam_4", label: "أربع ركعات (4)", pts: 40 },
@@ -550,7 +592,6 @@
     { id: "qiyam_8", label: "ثماني ركعات (8)", pts: 80 }
   ];
 
-  // صلاة الوتر (اختيار واحد في الليلة)
   const WITR_OPTIONS = [
     { id: "witr_1", label: "الوتر ركعة واحدة (1)", pts: 15 },
     { id: "witr_3", label: "الوتر ثلاث ركعات (3)", pts: 30 }
@@ -577,6 +618,7 @@
   let editingNoteStudentId = null;
   let editingPinStudentId = null;
   let editingPointsStudentId = null;
+  let editingQuranStudentId = null;
   let currentView = "loginView";
   let activeStudentTab = "tabPrayers";
   let dbReady = false;
@@ -591,6 +633,19 @@
 
   function isGhazaliStudent(st) {
     return normalizeSection(st && st.section) === GHAZALI_SECTION;
+  }
+
+  function normalizeQuranPages(rawPages) {
+    if (!Array.isArray(rawPages)) return [];
+    return rawPages
+      .filter(p => p && String(p.page || "").trim() !== "")
+      .map((p, idx) => ({
+        id: String(p.id || ("qp_" + idx + "_" + Date.now())),
+        page: String(p.page).trim(),
+        type: ["حفظ", "مراجعة", "تلاوة"].includes(String(p.type)) ? String(p.type) : "حفظ",
+        note: String(p.note || "").trim(),
+        date: String(p.date || getStandardDateKey())
+      }));
   }
 
   function getStandardDateKey(d) {
@@ -618,34 +673,93 @@
     const adminSub = document.getElementById("adminDateSub");
     if (headerBadge) headerBadge.textContent = "📅 " + label;
     if (stBadge) stBadge.textContent = "📅 " + label;
-    if (adminSub) adminSub.textContent = "معهد الإمام أبي حنيفة — " + label + " (النتيجة الأسبوعية)";
+    if (adminSub) adminSub.textContent = "معهد الإمام أبي حنيفة — " + label + " (نقاط اليوم + الجمع الأسبوعي)";
+  }
+
+  function calcDhikrPoints(dhikrObj) {
+    const counts = dhikrObj && typeof dhikrObj === "object" ? dhikrObj : {};
+    let totalPts = 0;
+    DHIKR_ITEMS.forEach(item => {
+      const c = Math.max(0, Number(counts[item.id] || 0));
+      if (c > 0) {
+        const steps = Math.max(1, Math.ceil(c / item.unitStep));
+        totalPts += steps * item.ptsPerStep;
+      }
+    });
+    return totalPts;
+  }
+
+  function computeDailyPointsFromState(st) {
+    const doneArr = Array.isArray(st && st.done) ? st.done : [];
+    let pts = 0;
+
+    PRAYERS_CONFIG.forEach(p => {
+      if (doneArr.includes(p.id + "_jamaah")) pts += p.jamaahPts;
+      else if (doneArr.includes(p.id + "_present")) pts += p.presentPts;
+    });
+
+    QIYAM_OPTIONS.forEach(opt => {
+      if (doneArr.includes(opt.id)) pts += opt.pts;
+    });
+
+    WITR_OPTIONS.forEach(opt => {
+      if (doneArr.includes(opt.id)) pts += opt.pts;
+    });
+
+    QURAN.forEach(item => {
+      if (doneArr.includes(item.id)) pts += item.pts;
+    });
+
+    DEEDS.forEach(item => {
+      if (doneArr.includes(item.id)) pts += item.pts;
+    });
+
+    pts += calcDhikrPoints(st && st.dhikr);
+    return pts;
+  }
+
+  function applyDailyDelta(st, deltaPts) {
+    const d = Number(deltaPts || 0);
+    st.dailyPoints = Number(st.dailyPoints || 0) + d;
+    st.weeklyPoints = Number(st.weeklyPoints || 0) + d;
   }
 
   function ensureStudentDayState(st) {
     const today = getStandardDateKey();
+    let changed = false;
+
     if (!st.lastDay) {
       st.lastDay = today;
-      return true;
+      changed = true;
     }
+
     if (st.lastDay !== today) {
       st.lastDay = today;
       st.done = [];
       st.dhikr = {};
-      return true;
+      st.dailyPoints = 0;
+      changed = true;
+    } else if (typeof st.dailyPoints !== "number" || !Number.isFinite(st.dailyPoints)) {
+      st.dailyPoints = computeDailyPointsFromState(st);
+      changed = true;
     }
-    return false;
+
+    return changed;
   }
 
   function saveSingleStudent(st) {
     if (!dbReady || !db || !st || !st.id) return;
+    ensureStudentDayState(st);
     const cleanRecord = {
       id: String(st.id),
       name: String(st.name || ""),
       pin: String(st.pin || ""),
       section: normalizeSection(st.section),
+      dailyPoints: Number(st.dailyPoints || 0),
       weeklyPoints: Number(st.weeklyPoints || 0),
       done: Array.isArray(st.done) ? st.done : [],
       dhikr: (st.dhikr && typeof st.dhikr === "object") ? st.dhikr : {},
+      quranPages: normalizeQuranPages(st.quranPages),
       notes: String(st.notes || ""),
       lastDay: String(st.lastDay || getStandardDateKey())
     };
@@ -664,27 +778,18 @@
   }
 
   function refreshActiveView() {
-    if (currentView === "adminView") renderAdmin();
-    else if (currentView === "studentView" && currentId) renderStudent(currentId);
+    if (currentView === "adminView") {
+      renderAdmin();
+      if (editingQuranStudentId) renderAdminStudentQuranPages(editingQuranStudentId);
+    } else if (currentView === "studentView" && currentId) {
+      renderStudent(currentId);
+    }
   }
 
   function getLevel(pts) {
     if (pts >= 1500) return "🥇 طالب متميز";
     if (pts >= 600) return "🥈 مجتهد ومثابر";
     return "🌱 منطلق نحو القمة";
-  }
-
-  function calcDhikrPoints(dhikrObj) {
-    const counts = dhikrObj && typeof dhikrObj === "object" ? dhikrObj : {};
-    let totalPts = 0;
-    DHIKR_ITEMS.forEach(item => {
-      const c = Math.max(0, Number(counts[item.id] || 0));
-      if (c > 0) {
-        const steps = Math.max(1, Math.ceil(c / item.unitStep));
-        totalPts += steps * item.ptsPerStep;
-      }
-    });
-    return totalPts;
   }
 
   function getDhikrTotalCount(dhikrObj) {
@@ -727,7 +832,6 @@
   }
 
   function stepStudentTab(direction) {
-    // direction: +1 للتالي (سحب لليسار في RTL) أو -1 للسابق (سحب لليمين)
     const idx = TAB_ORDER.indexOf(activeStudentTab);
     if (idx === -1) return;
     const nextIdx = (idx + direction + TAB_ORDER.length) % TAB_ORDER.length;
@@ -748,6 +852,13 @@
   function setPointsEditorMsg(text) {
     const msg = document.getElementById("pointsEditorMsg");
     if (msg) msg.textContent = text || "";
+  }
+
+  function setQuranPagesEditorMsg(text, isError) {
+    const msg = document.getElementById("quranPagesEditorMsg");
+    if (!msg) return;
+    msg.style.color = isError ? "var(--danger)" : "var(--emerald)";
+    msg.textContent = text || "";
   }
 
   function setBookAdminMsg(text, isError) {
@@ -782,16 +893,15 @@
     editingNoteStudentId = null;
     editingPinStudentId = null;
     editingPointsStudentId = null;
+    editingQuranStudentId = null;
     document.getElementById("pinInput").value = "";
     switchView("loginView");
   }
 
-  // الصلوات الخمس: اختيار حاضر أو جماعة لكل صلاة
   function renderPrayersSection(st) {
     const box = document.getElementById("prayersList");
     box.innerHTML = "";
     st.done = Array.isArray(st.done) ? st.done : [];
-    st.weeklyPoints = Number(st.weeklyPoints || 0);
 
     PRAYERS_CONFIG.forEach(p => {
       const presentKey = p.id + "_present";
@@ -826,14 +936,14 @@
 
         if (idxP > -1) {
           st.done.splice(idxP, 1);
-          st.weeklyPoints -= p.presentPts;
+          applyDailyDelta(st, -p.presentPts);
         } else {
           if (idxJ > -1) {
             st.done.splice(idxJ, 1);
-            st.weeklyPoints -= p.jamaahPts;
+            applyDailyDelta(st, -p.jamaahPts);
           }
           st.done.push(presentKey);
-          st.weeklyPoints += p.presentPts;
+          applyDailyDelta(st, p.presentPts);
         }
         saveSingleStudent(st);
         renderStudent(st.id);
@@ -846,14 +956,14 @@
 
         if (idxJ > -1) {
           st.done.splice(idxJ, 1);
-          st.weeklyPoints -= p.jamaahPts;
+          applyDailyDelta(st, -p.jamaahPts);
         } else {
           if (idxP > -1) {
             st.done.splice(idxP, 1);
-            st.weeklyPoints -= p.presentPts;
+            applyDailyDelta(st, -p.presentPts);
           }
           st.done.push(jamaahKey);
-          st.weeklyPoints += p.jamaahPts;
+          applyDailyDelta(st, p.jamaahPts);
         }
         saveSingleStudent(st);
         renderStudent(st.id);
@@ -867,12 +977,10 @@
     });
   }
 
-  // مجموعة اختيار واحد فقط (لقيام الليل أو للوتر)
   function renderExclusiveGroup(containerId, optionsList, st) {
     const box = document.getElementById(containerId);
     box.innerHTML = "";
     st.done = Array.isArray(st.done) ? st.done : [];
-    st.weeklyPoints = Number(st.weeklyPoints || 0);
 
     optionsList.forEach(opt => {
       const isSelected = st.done.includes(opt.id);
@@ -885,18 +993,17 @@
         if (isSelected) {
           const idx = st.done.indexOf(opt.id);
           if (idx > -1) st.done.splice(idx, 1);
-          st.weeklyPoints -= opt.pts;
+          applyDailyDelta(st, -opt.pts);
         } else {
-          // إزالة أي خيار آخر من نفس المجموعة وخصم نقاطه قبل تفعيل الجديد
           optionsList.forEach(other => {
             const otherIdx = st.done.indexOf(other.id);
             if (otherIdx > -1) {
               st.done.splice(otherIdx, 1);
-              st.weeklyPoints -= other.pts;
+              applyDailyDelta(st, -other.pts);
             }
           });
           st.done.push(opt.id);
-          st.weeklyPoints += opt.pts;
+          applyDailyDelta(st, opt.pts);
         }
         saveSingleStudent(st);
         renderStudent(st.id);
@@ -910,7 +1017,6 @@
     const box = document.getElementById(containerId);
     box.innerHTML = "";
     st.done = Array.isArray(st.done) ? st.done : [];
-    st.weeklyPoints = Number(st.weeklyPoints || 0);
 
     list.forEach(item => {
       const active = st.done.includes(item.id);
@@ -922,15 +1028,115 @@
         const idx = st.done.indexOf(item.id);
         if (idx > -1) {
           st.done.splice(idx, 1);
-          st.weeklyPoints -= item.pts;
+          applyDailyDelta(st, -item.pts);
         } else {
           st.done.push(item.id);
-          st.weeklyPoints += item.pts;
+          applyDailyDelta(st, item.pts);
         }
         saveSingleStudent(st);
         renderStudent(st.id);
       });
       box.appendChild(div);
+    });
+  }
+
+  function renderStudentQuranPagesSection(st) {
+    const listEl = document.getElementById("studentQuranPagesList");
+    const countEl = document.getElementById("studentQuranPagesCount");
+    if (!listEl) return;
+
+    const pages = normalizeQuranPages(st && st.quranPages);
+    if (countEl) countEl.textContent = pages.length + " صفحات";
+    listEl.innerHTML = "";
+
+    if (pages.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">لم يُسجّل الأستاذ صفحات قرآن في قائمتك بعد.</div>`;
+      return;
+    }
+
+    pages.forEach(p => {
+      const item = document.createElement("div");
+      const cls = p.type === "مراجعة" ? "murajaah" : "hifz";
+      item.className = "quran-page-item " + cls;
+
+      const left = document.createElement("div");
+      const title = document.createElement("strong");
+      title.style.color = "var(--emerald)";
+      title.textContent = "📖 صفحة / نطاق: " + p.page;
+      left.appendChild(title);
+
+      if (p.note) {
+        const note = document.createElement("div");
+        note.className = "book-meta";
+        note.textContent = p.note;
+        left.appendChild(note);
+      }
+
+      const right = document.createElement("div");
+      right.style.display = "flex";
+      right.style.gap = "0.4rem";
+      right.style.alignItems = "center";
+      right.style.flexWrap = "wrap";
+
+      const typeBadge = document.createElement("span");
+      typeBadge.className = p.type === "مراجعة" ? "badge" : "badge badge-emerald";
+      typeBadge.textContent = p.type;
+
+      const dateBadge = document.createElement("small");
+      dateBadge.style.color = "var(--muted)";
+      dateBadge.textContent = p.date;
+
+      right.appendChild(typeBadge);
+      right.appendChild(dateBadge);
+
+      item.appendChild(left);
+      item.appendChild(right);
+      listEl.appendChild(item);
+    });
+  }
+
+  function renderAdminStudentQuranPages(studentId) {
+    const st = students.find(s => s.id === studentId);
+    const listEl = document.getElementById("adminStudentQuranPagesList");
+    if (!st || !listEl) return;
+
+    st.quranPages = normalizeQuranPages(st.quranPages);
+    listEl.innerHTML = "";
+
+    if (st.quranPages.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">لا توجد صفحات مسجلة لهذا الطالب بعد. أضف صفحة أو نطاقاً من الحقول أعلاه.</div>`;
+      return;
+    }
+
+    st.quranPages.forEach(p => {
+      const row = document.createElement("div");
+      row.className = "quran-page-item " + (p.type === "مراجعة" ? "murajaah" : "hifz");
+
+      const info = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = "📖 " + p.page + " (" + p.type + ")";
+      info.appendChild(title);
+
+      const meta = document.createElement("div");
+      meta.className = "book-meta";
+      meta.textContent = (p.note ? p.note + " • " : "") + "التاريخ: " + p.date;
+      info.appendChild(meta);
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-outline btn-sm";
+      delBtn.textContent = "حذف";
+      delBtn.addEventListener("click", () => {
+        st.quranPages = st.quranPages.filter(x => x.id !== p.id);
+        saveSingleStudent(st);
+        renderAdminStudentQuranPages(st.id);
+        renderAdmin();
+        setQuranPagesEditorMsg("تم حذف (" + p.page + ") من قائمة الطالب.", false);
+      });
+
+      row.appendChild(info);
+      row.appendChild(delBtn);
+      listEl.appendChild(row);
     });
   }
 
@@ -991,7 +1197,6 @@
     const box = document.getElementById("dhikrList");
     box.innerHTML = "";
     st.dhikr = st.dhikr && typeof st.dhikr === "object" ? st.dhikr : {};
-    st.weeklyPoints = Number(st.weeklyPoints || 0);
 
     const totalCount = getDhikrTotalCount(st.dhikr);
     document.getElementById("dhikrTotalBadge").textContent = "مجموع اليوم: " + totalCount + " ذكر";
@@ -1027,7 +1232,7 @@
         const prevDhikrPts = calcDhikrPoints(st.dhikr);
         st.dhikr[item.id] = cleanCount;
         const nextDhikrPts = calcDhikrPoints(st.dhikr);
-        st.weeklyPoints = Number(st.weeklyPoints || 0) + (nextDhikrPts - prevDhikrPts);
+        applyDailyDelta(st, nextDhikrPts - prevDhikrPts);
         saveSingleStudent(st);
         renderStudent(st.id);
         const msgEl = document.getElementById("dhikrMsg");
@@ -1067,12 +1272,15 @@
     const board = document.getElementById("leaderboard");
     board.innerHTML = "";
     const sorted = students.slice().sort((a, b) => Number(b.weeklyPoints || 0) - Number(a.weeklyPoints || 0));
+    const todayKey = getStandardDateKey();
+
     sorted.forEach((s, idx) => {
       const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + (idx + 1);
       const isMe = s.id === myId;
       const secName = normalizeSection(s.section);
       const isGhazali = secName === GHAZALI_SECTION;
       const anonLabel = `العبد الفقير إلى الله تعالى #${idx + 1}` + (isMe ? " (سطرك)" : "");
+      const dayPts = (s.lastDay === todayKey) ? Number(s.dailyPoints || 0) : 0;
       const secBadge = isGhazali
         ? `<span class="badge badge-ghazali">${GHAZALI_SECTION}</span>`
         : `<span class="badge badge-emerald">${DEFAULT_SECTION}</span>`;
@@ -1083,7 +1291,10 @@
           <span>${medal} ${anonLabel}</span>
           ${secBadge}
         </div>
-        <span class="badge">${Number(s.weeklyPoints || 0)} نقطة</span>
+        <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+          <span class="badge badge-day">اليوم: ${dayPts}</span>
+          <span class="badge">${Number(s.weeklyPoints || 0)} أسبوعي</span>
+        </div>
       `;
       board.appendChild(row);
     });
@@ -1094,17 +1305,22 @@
     const st = students.find(s => s.id === id);
     if (!st) return;
     if (ensureStudentDayState(st)) saveSingleStudent(st);
+    st.quranPages = normalizeQuranPages(st.quranPages);
 
     applyDateBadges();
     switchView("studentView");
     selectStudentTab(activeStudentTab);
     document.getElementById("backAdminBtn").classList.toggle("hidden", !isAdmin);
 
-    const pts = Number(st.weeklyPoints || 0);
+    const todayKey = getStandardDateKey();
+    const dayPts = (st.lastDay === todayKey) ? Number(st.dailyPoints || 0) : 0;
+    const weekPts = Number(st.weeklyPoints || 0);
     const secName = normalizeSection(st.section);
+
     document.getElementById("stName").textContent = "حيّاك الله يا " + st.name;
-    document.getElementById("stPoints").textContent = pts + " نقطة هذا الأسبوع";
-    document.getElementById("stLevel").textContent = getLevel(pts);
+    document.getElementById("stDayPoints").textContent = dayPts + " نقطة اليوم";
+    document.getElementById("stPoints").textContent = weekPts + " نقطة هذا الأسبوع";
+    document.getElementById("stLevel").textContent = getLevel(weekPts);
     document.getElementById("stSectionBadge").textContent = "🏛️ " + secName;
     document.getElementById("stNotes").textContent = st.notes || "لا توجد ملاحظات مسجلة حالياً، بارك الله في همتك.";
 
@@ -1112,6 +1328,7 @@
     renderExclusiveGroup("qiyamList", QIYAM_OPTIONS, st);
     renderExclusiveGroup("witrList", WITR_OPTIONS, st);
     renderChecklist("quranList", QURAN, st);
+    renderStudentQuranPagesSection(st);
     renderStudentBooksSection();
     renderDhikrSection(st);
     renderChecklist("deedsList", DEEDS, st);
@@ -1202,11 +1419,15 @@
       return;
     }
 
+    const todayKey = getStandardDateKey();
     const sorted = students.slice().sort((a, b) => Number(b.weeklyPoints || 0) - Number(a.weeklyPoints || 0));
     sorted.forEach(st => {
       const dhikrTotal = getDhikrTotalCount(st.dhikr);
+      const quranPagesCount = normalizeQuranPages(st.quranPages).length;
       const secName = normalizeSection(st.section);
       const isGhazali = secName === GHAZALI_SECTION;
+      const dayPts = (st.lastDay === todayKey) ? Number(st.dailyPoints || 0) : 0;
+      const weekPts = Number(st.weeklyPoints || 0);
       const secBadge = isGhazali
         ? `<span class="badge badge-ghazali">${GHAZALI_SECTION}</span>`
         : `<span class="badge badge-emerald">${DEFAULT_SECTION}</span>`;
@@ -1218,8 +1439,9 @@
           <strong style="font-size:1.05rem;">${st.name}</strong>
           <small style="color:var(--muted)"> (الرمز: ${st.pin})</small>
           ${secBadge}<br>
-          <span class="badge">${Number(st.weeklyPoints || 0)} نقطة أسبوعية</span>
-          <small style="color:var(--muted); margin-right:6px;">إنجاز اليوم: ${(st.done && st.done.length) || 0} مهام • ذكر: ${dhikrTotal} • آخر يوم: ${st.lastDay || getStandardDateKey()}</small>
+          <span class="badge badge-day">نقاط اليوم: ${dayPts}</span>
+          <span class="badge">الجمع الأسبوعي: ${weekPts}</span>
+          <small style="color:var(--muted); margin-right:6px;">إنجاز اليوم: ${(st.done && st.done.length) || 0} مهام • ذكر: ${dhikrTotal} • صفحات القرآن: ${quranPagesCount} • اليوم: ${st.lastDay || todayKey}</small>
         </div>
         <div class="actions"></div>
       `;
@@ -1239,6 +1461,18 @@
         activeStudentTab = "tabPrayers";
         renderStudent(st.id);
       });
+      makeBtn("صفحات القرآن", "btn-outline", "", () => {
+        editingQuranStudentId = st.id;
+        setQuranPagesEditorMsg("", false);
+        document.getElementById("quranPagesEditorTitle").textContent = "قائمة صفحات القرآن للطالب (" + st.name + ")";
+        document.getElementById("newQuranPageInput").value = "";
+        document.getElementById("newQuranNoteInput").value = "";
+        const box = document.getElementById("quranPagesEditorBox");
+        box.classList.remove("hidden");
+        renderAdminStudentQuranPages(st.id);
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+        document.getElementById("newQuranPageInput").focus();
+      });
       makeBtn(isGhazali ? "نقل للعامة" : "نقل للغزالي", "btn-outline", "", () => {
         st.section = isGhazali ? DEFAULT_SECTION : GHAZALI_SECTION;
         saveSingleStudent(st);
@@ -1248,7 +1482,7 @@
       makeBtn("تعديل نقاط", "btn-outline", "", () => {
         editingPointsStudentId = st.id;
         setPointsEditorMsg("");
-        document.getElementById("pointsEditorTitle").textContent = "تعديل نقاط الأسبوع للطالب (" + st.name + ")";
+        document.getElementById("pointsEditorTitle").textContent = "تعديل نقاط الطالب (" + st.name + ")";
         const ptsInputEl = document.getElementById("pointsEditorInput");
         ptsInputEl.value = "";
         const box = document.getElementById("pointsEditorBox");
@@ -1268,17 +1502,17 @@
         pinInputEl.focus();
       });
       makeBtn("+10 حضور/تسميع", "", "#15803d", () => {
-        st.weeklyPoints = Number(st.weeklyPoints || 0) + 10;
+        applyDailyDelta(st, 10);
         saveSingleStudent(st);
         renderAdmin();
       });
       makeBtn("-5 تنبيه", "btn-gold", "", () => {
-        st.weeklyPoints = Number(st.weeklyPoints || 0) - 5;
+        applyDailyDelta(st, -5);
         saveSingleStudent(st);
         renderAdmin();
       });
       makeBtn("-10 غياب", "btn-danger", "", () => {
-        st.weeklyPoints = Number(st.weeklyPoints || 0) - 10;
+        applyDailyDelta(st, -10);
         saveSingleStudent(st);
         renderAdmin();
       });
@@ -1293,6 +1527,10 @@
       makeBtn("حذف", "btn-outline", "", () => {
         const targetId = st.id;
         const targetName = st.name;
+        if (editingQuranStudentId === targetId) {
+          editingQuranStudentId = null;
+          document.getElementById("quranPagesEditorBox").classList.add("hidden");
+        }
         students = students.filter(x => x.id !== targetId);
         deleteSingleStudent(targetId);
         renderAdmin();
@@ -1305,7 +1543,6 @@
 
   applyDateBadges();
 
-  // ربط أزرار التبويبات الأفقية
   document.querySelectorAll("#studentTabsBar .tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const targetTab = btn.getAttribute("data-tab");
@@ -1313,7 +1550,6 @@
     });
   });
 
-  // دعم السحب يمين ويسار (Swipe) للتنقل بين التبويبات على الهاتف
   let touchStartX = 0;
   let touchStartY = 0;
   const swipeArea = document.getElementById("tabSwipeArea");
@@ -1328,7 +1564,6 @@
     const dx = e.changedTouches[0].screenX - touchStartX;
     const dy = e.changedTouches[0].screenY - touchStartY;
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      // في اتجاه RTL: السحب لليمين (dx > 0) ينقل للتبويب التالي، والسحب لليسار (dx < 0) يعيد للسابق
       if (dx > 0) stepStudentTab(1);
       else stepStudentTab(-1);
     }
@@ -1339,6 +1574,43 @@
   document.getElementById("stLogoutBtn").addEventListener("click", handleLogout);
   document.getElementById("adminLogoutBtn").addEventListener("click", handleLogout);
   document.getElementById("backAdminBtn").addEventListener("click", renderAdmin);
+
+  document.getElementById("addQuranPageBtn").addEventListener("click", () => {
+    const st = students.find(s => s.id === editingQuranStudentId);
+    if (!st) return setQuranPagesEditorMsg("اختر طالباً أولاً لإضافة صفحات القرآن.", true);
+
+    const pageInput = document.getElementById("newQuranPageInput");
+    const typeInput = document.getElementById("newQuranTypeInput");
+    const noteInput = document.getElementById("newQuranNoteInput");
+
+    const pageVal = pageInput.value.trim();
+    const typeVal = typeInput.value;
+    const noteVal = noteInput.value.trim();
+
+    if (!pageVal) return setQuranPagesEditorMsg("يرجى إدخال رقم الصفحة أو النطاق (مثال: 45 أو 1-10).", true);
+
+    st.quranPages = normalizeQuranPages(st.quranPages);
+    st.quranPages.unshift({
+      id: "qp_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      page: pageVal,
+      type: typeVal,
+      note: noteVal,
+      date: getStandardDateKey()
+    });
+
+    saveSingleStudent(st);
+    pageInput.value = "";
+    noteInput.value = "";
+    renderAdminStudentQuranPages(st.id);
+    renderAdmin();
+    setQuranPagesEditorMsg("تمت إضافة (" + pageVal + ") إلى قائمة الطالب (" + st.name + ").", false);
+  });
+
+  document.getElementById("closeQuranPagesBtn").addEventListener("click", () => {
+    editingQuranStudentId = null;
+    setQuranPagesEditorMsg("", false);
+    document.getElementById("quranPagesEditorBox").classList.add("hidden");
+  });
 
   document.getElementById("addBookBtn").addEventListener("click", () => {
     const titleEl = document.getElementById("newBookTitle");
@@ -1383,9 +1655,11 @@
       name,
       pin,
       section,
+      dailyPoints: 0,
       weeklyPoints: 0,
       done: [],
       dhikr: {},
+      quranPages: [],
       notes: "",
       lastDay: getStandardDateKey()
     };
@@ -1407,7 +1681,7 @@
       return setPointsEditorMsg("أدخل رقماً صحيحاً غير صفر (موجب للإضافة أو سالب للخصم).");
     }
     const stepVal = Math.trunc(delta);
-    st.weeklyPoints = Number(st.weeklyPoints || 0) + stepVal;
+    applyDailyDelta(st, stepVal);
     saveSingleStudent(st);
     editingPointsStudentId = null;
     setPointsEditorMsg("");
@@ -1456,6 +1730,7 @@
   document.getElementById("confirmResetYes").addEventListener("click", () => {
     const today = getStandardDateKey();
     students.forEach(s => {
+      s.dailyPoints = 0;
       s.weeklyPoints = 0;
       s.done = [];
       s.dhikr = {};
@@ -1464,7 +1739,7 @@
     });
     renderAdmin();
     document.getElementById("confirmResetBox").classList.add("hidden");
-    setAdminMsg("تم بدء أسبوع جديد وتصفير نقاط الأسبوع بنجاح.", false);
+    setAdminMsg("تم بدء أسبوع جديد وتصفير نقاط اليوم والأسبوع بنجاح.", false);
   });
 
   document.getElementById("saveNoteBtn").addEventListener("click", () => {
@@ -1515,7 +1790,9 @@
           section: normalizeSection(s.section),
           done: Array.isArray(s.done) ? s.done : [],
           dhikr: (s.dhikr && typeof s.dhikr === "object") ? s.dhikr : {},
+          quranPages: normalizeQuranPages(s.quranPages),
           weeklyPoints: Number(s.weeklyPoints || 0),
+          dailyPoints: typeof s.dailyPoints === "number" ? Number(s.dailyPoints) : undefined,
           lastDay: s.lastDay || getStandardDateKey()
         };
         if (ensureStudentDayState(clean)) {
