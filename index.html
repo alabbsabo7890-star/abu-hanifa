@@ -372,7 +372,7 @@
       <div id="tabPrayers" class="tab-panel card">
         <div class="card-header">
           <h3 class="card-title">🕌 الصلوات الخمس</h3>
-          <span class="badge">الفجر: 50 حاضر / 200 جماعة • البقية: 25 / 100</span>
+          <span class="badge">الفجر: 500 حاضر / 10000 جماعة • البقية: 25 / 100</span>
         </div>
         <div id="prayersList"></div>
       </div>
@@ -419,7 +419,7 @@
       </div>
 
       <div id="tabDeeds" class="tab-panel card hidden">
-        <div class="card-header"><h3 class="card-title">🌿 أعمال الخير والآداب</h3><span class="badge">5 نقاط لكل عمل</span></div>
+        <div class="card-header"><h3 class="card-title">🌿 أعمال الخير والآداب</h3><span class="badge">5000–10000 نقطة</span></div>
         <div class="grid-2" id="deedsList"></div>
       </div>
 
@@ -469,7 +469,7 @@
         <h4 id="quranPagesEditorTitle" style="margin: 0; color: var(--emerald);"></h4>
         <button type="button" id="closeQuranPagesBtn" class="btn btn-outline btn-sm">إغلاق</button>
       </div>
-      <div class="grid-3">
+      <div class="grid-4">
         <input type="text" id="newQuranPageInput" placeholder="الصفحة أو النطاق (مثال: 45 أو 1-10)" style="background:#fff;" />
         <select id="newQuranTypeInput" style="background:#fff;">
           <option value="حفظ">حفظ</option>
@@ -477,9 +477,10 @@
           <option value="تلاوة">تلاوة</option>
         </select>
         <input type="text" id="newQuranNoteInput" placeholder="ملاحظة أو سورة (اختياري)" style="background:#fff;" />
+        <input type="number" id="newQuranPointsInput" step="1" placeholder="نقاط التسميع (مثال: 500)" style="background:#fff;" />
       </div>
       <div class="actions" style="margin-top: 0.65rem;">
-        <button type="button" id="addQuranPageBtn" class="btn btn-sm">➕ إضافة للقائمة</button>
+        <button type="button" id="addQuranPageBtn" class="btn btn-sm">➕ إضافة للقائمة وتطبيق النقاط</button>
       </div>
       <div id="quranPagesEditorMsg" class="status-msg"></div>
       <div id="adminStudentQuranPagesList" style="margin-top: 0.75rem;"></div>
@@ -644,6 +645,7 @@
         page: String(p.page).trim(),
         type: ["حفظ", "مراجعة", "تلاوة"].includes(String(p.type)) ? String(p.type) : "حفظ",
         note: String(p.note || "").trim(),
+        points: Number.isFinite(Number(p.points)) ? Math.trunc(Number(p.points)) : 0,
         date: String(p.date || getStandardDateKey())
       }));
   }
@@ -1082,6 +1084,13 @@
       typeBadge.className = p.type === "مراجعة" ? "badge" : "badge badge-emerald";
       typeBadge.textContent = p.type;
 
+      if (p.points !== 0) {
+        const ptsBadge = document.createElement("span");
+        ptsBadge.className = "badge badge-day";
+        ptsBadge.textContent = (p.points > 0 ? "+" : "") + p.points + " تسميع";
+        right.appendChild(ptsBadge);
+      }
+
       const dateBadge = document.createElement("small");
       dateBadge.style.color = "var(--muted)";
       dateBadge.textContent = p.date;
@@ -1119,7 +1128,8 @@
 
       const meta = document.createElement("div");
       meta.className = "book-meta";
-      meta.textContent = (p.note ? p.note + " • " : "") + "التاريخ: " + p.date;
+      const ptsLabel = p.points !== 0 ? ("نقاط التسميع: " + (p.points > 0 ? "+" : "") + p.points + " • ") : "";
+      meta.textContent = ptsLabel + (p.note ? p.note + " • " : "") + "التاريخ: " + p.date;
       info.appendChild(meta);
 
       const delBtn = document.createElement("button");
@@ -1127,7 +1137,11 @@
       delBtn.className = "btn btn-outline btn-sm";
       delBtn.textContent = "حذف";
       delBtn.addEventListener("click", () => {
+        const removedPts = Number(p.points || 0);
         st.quranPages = st.quranPages.filter(x => x.id !== p.id);
+        if (removedPts !== 0) {
+          applyDailyDelta(st, -removedPts);
+        }
         saveSingleStudent(st);
         renderAdminStudentQuranPages(st.id);
         renderAdmin();
@@ -1467,6 +1481,7 @@
         document.getElementById("quranPagesEditorTitle").textContent = "قائمة صفحات القرآن للطالب (" + st.name + ")";
         document.getElementById("newQuranPageInput").value = "";
         document.getElementById("newQuranNoteInput").value = "";
+        document.getElementById("newQuranPointsInput").value = "";
         const box = document.getElementById("quranPagesEditorBox");
         box.classList.remove("hidden");
         renderAdminStudentQuranPages(st.id);
@@ -1582,10 +1597,13 @@
     const pageInput = document.getElementById("newQuranPageInput");
     const typeInput = document.getElementById("newQuranTypeInput");
     const noteInput = document.getElementById("newQuranNoteInput");
+    const ptsInput = document.getElementById("newQuranPointsInput");
 
     const pageVal = pageInput.value.trim();
     const typeVal = typeInput.value;
     const noteVal = noteInput.value.trim();
+    const rawPts = ptsInput.value.trim();
+    const ptsVal = rawPts && Number.isFinite(Number(rawPts)) ? Math.trunc(Number(rawPts)) : 0;
 
     if (!pageVal) return setQuranPagesEditorMsg("يرجى إدخال رقم الصفحة أو النطاق (مثال: 45 أو 1-10).", true);
 
@@ -1595,15 +1613,22 @@
       page: pageVal,
       type: typeVal,
       note: noteVal,
+      points: ptsVal,
       date: getStandardDateKey()
     });
+
+    if (ptsVal !== 0) {
+      applyDailyDelta(st, ptsVal);
+    }
 
     saveSingleStudent(st);
     pageInput.value = "";
     noteInput.value = "";
+    ptsInput.value = "";
     renderAdminStudentQuranPages(st.id);
     renderAdmin();
-    setQuranPagesEditorMsg("تمت إضافة (" + pageVal + ") إلى قائمة الطالب (" + st.name + ").", false);
+    const ptsMsg = ptsVal !== 0 ? (" مع تطبيق (" + (ptsVal > 0 ? "+" : "") + ptsVal + ") نقطة تسميع") : "";
+    setQuranPagesEditorMsg("تمت إضافة (" + pageVal + ") إلى قائمة الطالب (" + st.name + ")" + ptsMsg + ".", false);
   });
 
   document.getElementById("closeQuranPagesBtn").addEventListener("click", () => {
